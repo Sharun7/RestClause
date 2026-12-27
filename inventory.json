@@ -1,5 +1,6 @@
 {
   ".gitattributes": "8b9c3028d6467ff3be7c793141927841d70f47f52d0590677438f488ca154992",
+  ".github/workflows/verify.yml": "57c36cb8129cae7d882dcae1659ee6cb946208a37b59782dab70a297c6e2dfa9",
   ".gitignore": "1fefc429f2b2531601402841993c7906c3174a8a80aad0549d63a523bb955c75",
   "LICENSE": "c95bae1d1ce0235ecccd3560b772ec1efb97f348a79f0fbe0a634f0c2ccefe2c",
   "README.md": "ecfccc3936cb6a5b7c5fd1a5b7f0c84cf38ffcc6658ae196930ed3cd65adb215",
@@ -10,6 +11,7 @@
   "android/build.py": "f584d28c59d1e89b6f28428d46fbb5bbbe086cbdbe6df456e8143f6fb1a60fea",
   "android/res/drawable-nodpi/kerala.jpg": "d0330ebe06a60db5a76016d58057a21bfa8fb4bb04b23fb83b68c27e6f07d91b",
   "android/res/drawable/icon.xml": "e2b2cb59018c72e9a4d242026e1117f2cc26deca8fad56d9709aa4be9d7301fa",
+  "android/smoke.py": "4784c10552c108b3f4241bccca9e13f81ec1bd65de4688c6cfb9f8d4b812b1be",
   "android/src/in/restclause/mobile/Main.java": "8c46822ecc211fde9dd597304bfd0212a249c2970d87f9b5b477e47108342092",
   "android/src/in/restclause/mobile/Rule.java": "85cf12af3bb85584a58c70d2fda3ddb5e57eb63fe97109b2f816cefd51fa4c08",
   "android/test/RuleTest.java": "424225f3357892b7a2d4323465b1840ab23328dd539379dee5314724b9e393d6",
