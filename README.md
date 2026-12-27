@@ -6,6 +6,12 @@ Check a single delivery bonus after a heat break. A rider enters their own recor
 
 [Android test APK](release/RestClause.apk) · [Design brief](docs/RestClause.pdf) · [Verification and limitations](docs/Implementation-audit.md) · [Pilot plan](docs/pilot.md)
 
+## Public HTTPS sites
+
+[Rider Desk](https://restclause.aglowcoconut10.chatgpt.site/) · [Offer Book](https://restclause-offer.aglowcoconut10.chatgpt.site/) · [Heat Archive](https://restclause-heat.aglowcoconut10.chatgpt.site/) · [Second Archive](https://restclause-alternate.aglowcoconut10.chatgpt.site/)
+
+[Stage 1 and model verification](docs/public/README.md)
+
 ## Quick start
 
 Run `npm start` with Node.js 22 or newer, then visit [the rider desk](http://127.0.0.1:8700/). Choose **Explore a sample shift** and **Check bonus**. Each public lookup needs separate consent. Switch to Malayalam using the language control. To work without any servers, download and open `RestClause-Offline.html`. That edition uses bundled records only.

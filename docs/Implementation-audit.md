@@ -1,6 +1,6 @@
 # RestClause v4 | Review against the 21-page brief
 
-The web build runs on four local origins. The Android build is a separate offline client. All public examples are synthetic. Personal inputs support conditional comparisons only. No employer has verified the terms and no payout is authorised.
+The web build runs on four public HTTPS origins and four local development ports. The Android build is a separate offline client. All public examples are synthetic. Personal inputs support conditional comparisons only. No employer has verified the terms and no payout is authorised.
 
 ## Page review
 
@@ -11,9 +11,9 @@ The web build runs on four local origins. The Android build is a separate offlin
 |3|RC01 gives +₹120 for six orders, 195 minutes and ₹0 posted. RC02 with five orders skips the warning. RC07 asks for evidence.|
 |4|Research motivates the question. Private entries and fictional records remain distinct. Local prevalence is unmeasured.|
 |5|One post-shift comparison avoids continuous surveillance. Historical offer availability is an open pilot question.|
-|6|The browser runtime, agent networks and action bridges are included. A live model conversation remains unverified.|
+|6|The browser runtime, agent networks and action bridges are included. A real Qwen3 model called the sample action in Chrome.|
 |7|The demonstration is organised around observable decisions. No individual judge preference is inferred.|
-|8|Rider desk 8700, offer book 8701, heat archive 8702 and alternate archive 8703. These are local sites under one operator. Independent public hosting remains open.|
+|8|Rider desk 8700, offer book 8701, heat archive 8702 and alternate archive 8703. The [public versions](public/README.md) use four origins managed by one operator.|
 |9–10|See all twelve modules below.|
 |11|RC6 version 3 arithmetic is in src/rule.js and Android Rule.java. Preserve the order requirement even when minutes are waived.|
 |12|build.mjs generates the four sites using the bundled runtime. README.md covers replacing localhost origins for deployment.|
@@ -22,7 +22,7 @@ The web build runs on four local origins. The Android build is a separate offlin
 |15|The alternate archive demonstrates a format change. New jurisdictions and contracts require independent validation.|
 |16|Use the timed walkthrough below. Recording and publication remain with the participant.|
 |17|Show conditional disclosure, unsupported cases and the source change before claiming impact.|
-|18|Public URLs, live agent access, official hosted conformance, registration, participant narration, video and submission remain pending.|
+|18|Public Stage 1 runs passed with the optional OpenRouter request skipped. Confirm registration, prepare approved media and submit separately.|
 |19|Technical references preserved in RestClause.pdf. Verify the current official checker before release.|
 |20|Background references are context only. They cannot establish a rider's contract.|
 |21|Practice and warning references guide evidence requirements. B17 and B18 are fictional. No live weather feed is connected.|
@@ -42,7 +42,7 @@ The web build runs on four local origins. The Android build is a separate offlin
 |09|Statement|Compare only the final bonus. A credit never triggers recovery. Load example.revised.json to compare a new record.|
 |10|Explanation|src/app.js displays the reasons, evidence and draft. Review the text before printing or sharing.|
 |11|Review|Confirm RC01 on the local offer page. sample-service.mjs uses a request ID and in-memory receipts. A lost response triggers a status read. Restarting the server clears receipts. A static deployment only simulates acknowledgement in the browser. A reply never changes the statement itself. Private review uses exchanged files.|
-|12|Developer kit|src/rule.js, three schemas, examples, alternate format adapter, site-actions.js and verify.mjs. The public action is limited to demo IDs. Publication pending.|
+|12|Developer kit|src/rule.js, three schemas, examples, alternate format adapter, site-actions.js and verify.mjs. The public action is limited to demo IDs. Published in this repository.|
 
 ## 105-second rehearsal
 
@@ -59,7 +59,7 @@ The Windows build uses the bundled Cognizant runtime and four separately served 
 - Node.js 26 and Chrome. The evaluator passed 36 named cases and 10,604 combinations. Chrome exercised consent, direct reads and three real browser action bridges, changed sources, unavailable partners, untrusted fields, lost review receipt, a revised line, local file exchange and offline HTML. Layout checks cover horizontal overflow and loaded artwork at 320, 360, 390, 768, 1024 and 1440 CSS pixels in both languages.
 - Cognizant checker revision a5efcf59148eebb7f37a97874532f9f6d03637df. Local scripted checks passed on 8700–8703. Screenshot capture was disabled in the temporary checker. HTTP on loopback produces the expected HTTPS warning. Scripted inference skips a real provider, and partner checks require separate integration testing.
 - Android. Java rule tests passed 10,604 combinations and four additional edge tests. SDK 35 build and v2/v3 test signing verified. The APK runs offline. It has no network agent, live publisher integration or case-file exchange. No physical handset testing.
-- No deployment or real model key was supplied. Public HTTPS, live inference and the unmodified hosted conformance run remain release gates. An opt-in rider study is still needed.
+- All four public sites passed the developer Stage 1 checks. The optional OpenRouter check needs a key. See the [separate local-model test on the public URLs](public/README.md). An opt-in rider study is still needed.
 
 ## Design decisions
 
