@@ -10,10 +10,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       - name: Test, build and check Android calculations
@@ -36,11 +36,22 @@ jobs:
         run: |
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
           sdkmanager "platform-tools" "emulator" "system-images;android-30;default;x86_64"
-          echo no | avdmanager create avd --name rider --package "system-images;android-30;default;x86_64"
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/avds"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | avdmanager create avd --force --name rider --path "$ANDROID_AVD_HOME/rider.avd" --package "system-images;android-30;default;x86_64"
+          test -f "$ANDROID_AVD_HOME/rider.avd/config.ini"
+          printf 'path=%s/rider.avd\ntarget=android-30\n' "$ANDROID_AVD_HOME" > "$ANDROID_AVD_HOME/rider.ini"
+          emulator -list-avds | grep -w rider
           sudo setfacl -m "u:$(id -un):rw" /dev/kvm
           emulator -avd rider -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -no-metrics &
+          pid=$!
           trap 'adb emu kill || true' EXIT
-          timeout 300 bash -c 'until adb shell getprop sys.boot_completed 2>/dev/null | grep -q 1; do sleep 3; done'
+          for i in {1..90}; do
+            kill -0 "$pid" || exit 1
+            if adb shell getprop sys.boot_completed 2>/dev/null | grep -q 1; then break; fi
+            sleep 3
+          done
+          adb shell getprop sys.boot_completed | grep -q 1
           adb shell input keyevent 82
           adb install release/RestClause.apk
           adb shell am start -W -n in.restclause.mobile/.Main
