@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "offer",
+  "type": "object",
+  "properties": {
+    "zone": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "day": {
+      "type": "string",
+      "format": "date"
+    },
+    "offer": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000000000
+    },
+    "start": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1440
+    },
+    "end": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1440
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "current": {
+      "type": "boolean"
+    },
+    "min": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10000
+    },
+    "threshold": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1440
+    },
+    "amount": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000000000
+    },
+    "exception": {
+      "enum": [
+        "none",
+        "heat"
+      ]
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    }
+  },
+  "required": [
+    "zone",
+    "day",
+    "offer",
+    "version",
+    "start",
+    "end",
+    "source",
+    "current",
+    "min",
+    "threshold",
+    "amount",
+    "exception",
+    "text"
+  ],
+  "additionalProperties": false
+}

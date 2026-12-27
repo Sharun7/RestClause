@@ -1,0 +1,15 @@
+dist/
+.vendor/
+.env*
+node_modules/
+
+*.jks
+*.keystore
+*.pem
+*.key
+*.class
+__pycache__/
+.restclause-backup/
+install-report.txt
+docs/*.png
+src/ride.svg

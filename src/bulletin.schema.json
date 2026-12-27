@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "bulletin",
+  "type": "object",
+  "properties": {
+    "zone": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "day": {
+      "type": "string",
+      "format": "date"
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "current": {
+      "type": "boolean"
+    },
+    "issued": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1440
+    },
+    "from": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1440
+    },
+    "until": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1440
+    },
+    "hazard": {
+      "enum": [
+        "heatwave",
+        "mixed"
+      ]
+    },
+    "level": {
+      "enum": [
+        "orange",
+        "red",
+        "yellow",
+        "explicit-negative"
+      ]
+    }
+  },
+  "required": [
+    "zone",
+    "day",
+    "source",
+    "current",
+    "issued",
+    "from",
+    "until",
+    "hazard",
+    "level"
+  ],
+  "additionalProperties": false
+}

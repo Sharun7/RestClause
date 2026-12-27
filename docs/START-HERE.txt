@@ -1,0 +1,6 @@
+RestClause 4 | Windows and Android
+Use Node.js 22+. From this folder run npm start or double-click Start-RestClause.cmd.
+Open http://127.0.0.1:8700/ after all four sites start. Stop with Ctrl+C.
+For offline mode open RestClause-Offline.html.
+For Android 8+ use release/RestClause.apk. The test signing key differs from v3.
+See README.md and docs/Implementation-audit.md for all limitations.

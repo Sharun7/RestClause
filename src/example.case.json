@@ -1,0 +1,46 @@
+{
+  "format": "restclause.case/1",
+  "sample": true,
+  "shift": {
+    "offer": "RC6",
+    "version": 3,
+    "zone": "Palakkad",
+    "day": "2026-05-15",
+    "start": 720,
+    "end": 960,
+    "orders": 6,
+    "minutes": 195,
+    "posted": 0,
+    "statement": "final"
+  },
+  "offers": [
+    {
+      "source": "RC6-v3",
+      "offer": "RC6",
+      "version": 3,
+      "zone": "Palakkad",
+      "day": "2026-05-15",
+      "start": 720,
+      "end": 960,
+      "min": 6,
+      "threshold": 210,
+      "amount": 12000,
+      "exception": "heat",
+      "current": true,
+      "text": "6 orders and 210 min. Orange/red heatwave at start waives minutes. INR 120."
+    }
+  ],
+  "bulletins": [
+    {
+      "source": "B17",
+      "day": "2026-05-15",
+      "zone": "Palakkad",
+      "issued": 600,
+      "from": 660,
+      "until": 990,
+      "level": "orange",
+      "hazard": "heatwave",
+      "current": true
+    }
+  ]
+}

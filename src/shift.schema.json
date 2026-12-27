@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "shift",
+  "type": "object",
+  "properties": {
+    "zone": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "day": {
+      "type": "string",
+      "format": "date"
+    },
+    "offer": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000000000
+    },
+    "start": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1440
+    },
+    "end": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1440
+    },
+    "orders": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10000
+    },
+    "minutes": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1440
+    },
+    "posted": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000000
+    },
+    "statement": {
+      "enum": [
+        "pending",
+        "final"
+      ]
+    }
+  },
+  "required": [
+    "zone",
+    "day",
+    "offer",
+    "version",
+    "start",
+    "end",
+    "orders",
+    "minutes",
+    "posted",
+    "statement"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#063c39" />
+    <title>RestClause · Shift bonus check</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header>
+      <nav>
+        <a class="brand" href="./"
+          ><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+            <rect width="36" height="36" rx="12" fill="#09564b" />
+            <circle cx="18" cy="16" r="8" fill="#ffbf58" />
+            <path d="M5 22H31M8 27H28" stroke="#09564b" stroke-width="6" />
+            <path
+              d="M7 21H29M11 26H25"
+              stroke="white"
+              stroke-width="2.4"
+              stroke-linecap="round"
+            /></svg
+          >RestClause</a
+        >
+        <a id="ask" href="#quick">Ask the guide ↓</a
+        ><button id="lang" type="button">മലയാളം</button>
+      </nav>
+    </header>
+    <main>
+      <div id="top"></div>
+      <section id="workspace"></section>
+      <section id="quick" class="card"></section>
+      <section id="assistant">
+        <h2>AI Guide</h2>
+        <p id="notice"></p>
+        <div id="agent-app">Loading guide…</div>
+      </section>
+      <footer>
+        RestClause &nbsp; / &nbsp;
+        <a href="agent-manifest.json">Agent manifest</a> &nbsp; · &nbsp;
+        <a href="shift.schema.json">Shift format</a>
+      </footer>
+    </main>
+    <dialog aria-label="Permission"><form method="dialog" id="consent"></form></dialog>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
