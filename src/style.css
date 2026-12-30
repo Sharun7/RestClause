@@ -743,3 +743,19 @@ aside.card{background:linear-gradient(135deg,white,#f3f8ff)}
 .sharing dd{margin:0;font-weight:600;overflow-wrap:anywhere}
 #consent summary{font-size:14px}
 #consent h2{font-size:23px}
+
+/* Backdrop filters flatten preserve-3d. Keep the glass on a child plane. */
+#top .dial{backdrop-filter:none;transform:translateY(-50%) rotateX(var(--lift,9deg)) rotateY(var(--tilt,-24deg));background:none;box-shadow:0 25px 40px #07122d80}
+.dial:before,.bezel,.bezel i{position:absolute;inset:0;border-radius:50%;pointer-events:none}
+.bezel{transform-style:preserve-3d}
+.bezel i{background:linear-gradient(155deg,#ffc779,#48372d 28%,#c38447 40%,#fff1c7 56%,#513b30 75%,#e0a255);border:1px solid #3b211838}
+.bezel i:first-child{background:radial-gradient(circle at 33% 20%,#405675,#132c50 64%,#071733 98%)}
+.dial:before{content:"";background:linear-gradient(135deg,#ffffff54,transparent 45%,#ffc58033);box-shadow:inset 0 0 17px #fff7;transform:translateZ(2px)}
+.dial figcaption{z-index:3;transform:translateZ(24px)}
+.dial .sweep{position:absolute;width:2px;height:39%;left:calc(50% - 1px);top:11%;background:#ff8c58;transform-origin:50% 100%;animation:tick60 60s linear infinite;pointer-events:none}
+.sweep:after{content:"";position:absolute;bottom:-4px;left:-3px;width:8px;height:8px;border-radius:50%;background:#ffad63}
+@keyframes tick60{from{transform:translateZ(18px) rotate(0deg)}to{transform:translateZ(18px) rotate(360deg)}}
+#top .spin{position:absolute;right:16px;bottom:13px;z-index:4;padding:7px 13px;min-height:36px;font-size:13px;line-height:1.3;color:white;background:#081d39de;border:1px solid #ffffff73;border-radius:24px}
+#top .spin:hover,#top .spin:focus-visible{background:#215783}
+@media(max-width:760px){#top{padding-bottom:254px}#top .dial{top:calc(100% - 145px)}#top .spin{right:50%;transform:translateX(50%);white-space:nowrap}}
+@media(prefers-reduced-motion:reduce){#top .dial{transform:translateY(-50%) rotateY(-12deg)}#top .dial.angled{transform:translateY(-50%) rotateY(48deg)}.dial .sweep{display:none}}

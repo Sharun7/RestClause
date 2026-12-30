@@ -804,7 +804,34 @@ function drawDial() {
     '<path class="hour" d="M120 120V74" stroke-width="8"/><path class="minute" d="M120 120V51" stroke-width="5"/>'+
     '<circle cx="120" cy="120" r="7" fill="#ffb564" stroke-width="2"/></svg>'+
     '<figcaption><time></time><span>KERALA · IST</span></figcaption>';
-  hero.append(dial);
+  // Separate planes for the case, frosted face, moving hand and crystal.
+  const casework = document.createElement("span");
+  casework.className = "bezel";
+  for(let k=1;k<=16;k++){
+    const rim=document.createElement("i");
+    rim.style.transform="translateZ(-"+k+"px)";
+    casework.append(rim);
+  }
+  const second=document.createElement("span");
+  second.className="sweep";
+  second.style.animationDelay=-(Date.now()%60000)/1000+"s";
+  dial.prepend(casework);
+  dial.append(second);
+  const spin=document.createElement("button");
+  spin.type="button";
+  spin.className="spin";
+  spin.textContent=tr("↻  Rotate 3D","↻  3D തിരിക്കുക");
+  spin.onclick=()=>{
+    const reduced=matchMedia("(prefers-reduced-motion:reduce)").matches;
+    if(reduced){dial.classList.toggle("angled");return;}
+    dial.animate([
+      {transform:getComputedStyle(dial).transform},
+      {transform:"translateY(-50%) rotateX(18deg) rotateY(55deg)",offset:.35},
+      {transform:"translateY(-50%) rotateX(-12deg) rotateY(-52deg)",offset:.72},
+      {transform:getComputedStyle(dial).transform}
+    ],{duration:1900,easing:"ease-in-out"});
+  };
+  hero.append(dial,spin);
   const clock = new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
   function update(){
     if (!dial.isConnected) return;
@@ -818,8 +845,8 @@ function drawDial() {
   hero.onpointermove = e => {
     if(e.pointerType!=="mouse" || !matchMedia("(prefers-reduced-motion:no-preference)").matches)return;
     const r=hero.getBoundingClientRect();
-    hero.style.setProperty("--tilt",((e.clientX-r.left)/r.width-.5)*24+"deg");
-    hero.style.setProperty("--lift",(.5-(e.clientY-r.top)/r.height)*22+"deg");
+    hero.style.setProperty("--tilt",((e.clientX-r.left)/r.width-.5)*54+"deg");
+    hero.style.setProperty("--lift",(.5-(e.clientY-r.top)/r.height)*38+"deg");
   };
   hero.onpointerleave=()=>{hero.style.removeProperty("--tilt");hero.style.removeProperty("--lift")};
 }

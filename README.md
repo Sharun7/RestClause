@@ -1,22 +1,56 @@
 # RestClause
 
-**[Try the live app](https://restclause.aglowcoconut10.chatgpt.site/) · [Project report and interview guide (PDF)](docs/RestClause-Report.pdf)**
+**Did a heat break change my delivery bonus?**
 
-Check a single delivery bonus after a heat break. A rider enters their own records or explores a clearly marked synthetic sample. The calculator works without an AI provider. A local AI writer can draft a support question without an API key. Optional advanced chat can consult separate agent networks in the browser.
+[Open the rider desk](https://restclause.aglowcoconut10.chatgpt.site/) · [Read the project report](docs/RestClause-Report.pdf) · [Android test APK](release/RestClause.apk) · [Verification](docs/public/README.md)
 
-![Illustration of the Western Ghats in Kerala](src/kerala.jpg)
+![RestClause showing a Kerala shift, the local clock and the private bonus checker](docs/rider-desk.png)
 
-[Android test APK](release/RestClause.apk) · [Design brief](docs/RestClause.pdf) · [Verification and limitations](docs/Implementation-audit.md) · [Pilot plan](docs/pilot.md)
+A delivery rider in Palakkad completes six orders, spends 195 minutes online and receives no bonus. The offer requires 210 minutes. But what if a heat warning at the start of the shift waived that condition?
 
-## Public HTTPS sites
+RestClause checks one shift against the accepted offer and the relevant bulletin. It shows the calculation, identifies missing evidence and helps the rider write a question in English or Malayalam. The sample records are fictional. A difference is a reason to ask for review, never proof that a payment is owed.
 
-[Rider Desk](https://restclause.aglowcoconut10.chatgpt.site/) · [Offer Book](https://restclause-offer.aglowcoconut10.chatgpt.site/) · [Heat Archive](https://restclause-heat.aglowcoconut10.chatgpt.site/) · [Second Archive](https://restclause-alternate.aglowcoconut10.chatgpt.site/)
+## Try the decision in under a minute
 
-[Stage 1 and model verification](docs/public/README.md)
+Choose **Explore a sample shift → Check bonus**. Approve each lookup separately. Open the source cards and edit the question before sharing it. No account or API key is needed.
 
-## Quick start
+| Case | What changes | What the rider sees |
+| --- | --- | --- |
+| RC01 | Six orders, 195 minutes, qualifying warning | **₹120 to review** |
+| RC02 | Only five orders | The target is missed. No weather lookup. |
+| RC07 | Warning covers multiple hazards | More evidence needed. No speculative amount. |
+| RC04 | A separate statement shows ₹120 | The amounts match. |
 
-Run `npm start` with Node.js 22 or newer, then visit [the rider desk](http://127.0.0.1:8700/). Choose **Explore a sample shift** and **Check bonus**. Each public lookup needs separate consent. Switch to Malayalam using the language control. To work without any servers, download and open `RestClause-Offline.html`. That edition uses bundled records only.
+## How the four sites work together
+
+| Public site | Responsibility |
+| --- | --- |
+| [Rider Desk](https://restclause.aglowcoconut10.chatgpt.site/) | Collect a shift, evaluate the rule in integer paise and prepare an editable question. |
+| [Offer Book](https://restclause-offer.aglowcoconut10.chatgpt.site/) | Return the accepted offer version and its exception. |
+| [Heat Archive](https://restclause-heat.aglowcoconut10.chatgpt.site/) | Check the district, time and hazard when the warning could affect the result. |
+| [Second Archive](https://restclause-alternate.aglowcoconut10.chatgpt.site/) | Test another source and time format with a fresh permission request. |
+
+**Privacy.** My shift keeps personal values in the browser. The sample comparison shows the receiving site and fields before each request. The optional connected chat uses a provider you choose. Use only fictional data there.
+
+**AI.** The on-device writer can draft an English question without a key after a model download. The Cognizant runtime exposes read-only tools for connected agents. The calculator remains usable without either model.
+
+**Accessibility.** Use **Rotate 3D** to turn the Kerala clock on desktop or mobile. Reduced motion switches between fixed angles. The clock shows current IST and never affects a shift calculation.
+
+## Run locally
+
+Use Node.js 22 or newer. No package installation is required.
+
+```sh
+git clone https://github.com/Sharun7/RestClause.git
+cd RestClause
+npm test
+npm start
+```
+
+Open [localhost on port 8700](http://127.0.0.1:8700/). Keep the server running for all four sites. For a standalone copy, download [RestClause-Offline.html](RestClause-Offline.html) and open it locally. It uses bundled records.
+
+[Automated checks](https://github.com/Sharun7/RestClause/actions/workflows/verify.yml) · [Implementation review](docs/Implementation-audit.md) · [Pilot plan](docs/pilot.md) · [Original brief](docs/RestClause.pdf)
+
 
 ## Run on Windows
 
