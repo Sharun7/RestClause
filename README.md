@@ -1,6 +1,10 @@
-# RestClause
+# BonusLens
 
-Check a single delivery bonus after a heat break. A rider enters their own records or explores a clearly marked synthetic sample. The calculator works without an AI provider. The optional agent guide explains public examples and can consult separate agent networks in the browser.
+**[Try the live app](https://restclause.aglowcoconut10.chatgpt.site/) · [Project report and interview guide (PDF)](docs/BonusLens.pdf)**
+
+The former name RestClause remains in stable deployment URLs, Android identifiers, interchange formats and compatible file paths.
+
+Check a single delivery bonus after a heat break. A rider enters their own records or explores a clearly marked synthetic sample. The calculator works without an AI provider. A local AI writer can draft a support question without an API key. Optional advanced chat can consult separate agent networks in the browser.
 
 ![Illustration of the Western Ghats in Kerala](src/kerala.jpg)
 
@@ -37,7 +41,8 @@ For file-based testing use src/example.case.json, then src/example.revised.json.
 1. **My shift** starts blank. Use one local IST day, one accepted revision and the final bonus line for that offer. Manual results are conditional estimates. Use only a fixed amount with a delivery minimum, online time threshold and either no waiver or the specified heatwave exception. For other clauses leave the rule unknown. Do not treat a general warning as evidence of heat. Do not use this to decide whether to take a break.
 2. **Try a demo** has public test data only. RC01 shows a +₹120 review difference. RC02 skips the archive. RC07 withholds the amount. RC04 shows a match. You can decline either read and choose a second archive. The exact URL is visible before dispatch. The user can inspect and edit a review question before printing it.
 3. In RC01 open **Sample review**. Confirm the fixed public example on the offer site. A test ID stays in this tab's sessionStorage. Switch to reviewer, save a simulated reply and open RC04 for a separate calculation. Reset clears the test ticket. A reply cannot change a real statement.
-4. **Help & AI** offers offline keyword matching in English and Malayalam. The separate AI panel uses the official agent UI. Open the model settings and connect a supported provider using your own account. The default router is OpenRouter with openai/gpt-4o-mini. Model access and charges depend on your provider. Ask “Check demo RC01 and ask both publishers for the source records.” Inspect each partner request before approving. Never enter a private statement, name, account or other sensitive information in chat. Only use the separate private form for private data. The runtime has its own chat history and connection settings. Clear on the form resets the shift only.
+4. **Help & AI** matches English and Malayalam questions to example topics using character n-grams. Type a sample ID or choose a topic. Open **Draft a support question with on-device AI** and choose **Generate question**. [SmolLM2](https://huggingface.co/onnx-community/SmolLM2-135M-Instruct-ONNX) runs in a browser worker using Transformers.js. The first download from Hugging Face and jsDelivr needs network access and device memory. Those hosts receive network metadata. Only a fixed topic prompt is used. Inspect the English draft before using it. Unsupported devices, download problems and unsuitable generated text produce a labelled editable template. The standalone HTML has the topic guide only.
+5. **Connected agents** is optional. The separate AI panel uses the official agent UI. Open the model settings and connect a supported provider using your own account. The default router is OpenRouter with openai/gpt-4o-mini. Model access and charges depend on your provider. Ask “Check demo RC01 and ask both publishers for the source records.” Inspect each partner request before approving. Never enter a private statement, name, account or other sensitive information in chat. Only use the separate private form for private data. The runtime has its own chat history and connection settings. Clear on the form resets the shift only.
 
 ## Data boundaries
 
@@ -66,4 +71,4 @@ Run `node test.mjs` for 36 regression cases and 10,604 combinations. For browser
 
 ## Credits
 
-RestClause source is provided under Apache-2.0. The Kerala landscape was generated with OpenAI for this project. The generated local release includes Cognizant's agentic-web tooling output and its copy of the nsdeploy browser runtime. See LICENSE and each runtime's README.md and LICENSE.txt. The Open Agentic Web Challenge, its organisers and delivery platforms have not endorsed this project.
+BonusLens source is provided under Apache-2.0. The Kerala landscape was generated with OpenAI for this project. The generated local release includes Cognizant's agentic-web tooling output and its copy of the nsdeploy browser runtime. See LICENSE and each runtime's README.md and LICENSE.txt. The Open Agentic Web Challenge, its organisers and delivery platforms have not endorsed this project.

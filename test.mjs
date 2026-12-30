@@ -120,3 +120,11 @@ assert.throws(() => note({ ...msg, private: 123 }, "reply", id));
 assert.equal(note(msg, "reply", id).message, msg.message);
 assert.equal(parseCase(makeCase({ ...imported, id })).id, id);
 console.log("Evidence, revision conflict and reply tests passed");
+
+import {classify} from "./src/guide.js";
+for (const [question,expected] of [
+  ["Which amount is on my final statement?",0],["ഉഷ്ണതരംഗം",1],
+  ["why did my bonus disappear after a heat break?",1],["keep my data private",2],
+  ["ഓഫർ പതിപ്പ്",3],["contact support",4],["", -1]
+]) assert.equal(classify(question),expected,question);
+console.log("Bilingual topic checks passed");

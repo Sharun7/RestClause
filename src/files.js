@@ -6,7 +6,7 @@ function save(name, data) {
   );
   const a = document.createElement("a");
   a.href = url;
-  a.download = "RestClause-" + name + ".json";
+  a.download = "BonusLens-" + name + ".json";
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 30000);
 }

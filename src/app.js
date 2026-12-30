@@ -112,12 +112,13 @@ const states = {
   match: ["Amounts match", "തുകകൾ തുല്യമാണ്"],
 };
 function render() {
-  mountGuide(tr);
+  mountGuide(tr, cfg.i);
   document.documentElement.lang = ml ? "ml" : "en";
   $("#lang").textContent = ml ? "English" : "മലയാളം";
   $("#ask").textContent = tr("Help & AI", "സഹായം");
+  if ($("#advanced")) $("#advanced").textContent=tr("Connected agents · Optional","നെറ്റ്‌വർക്ക് ഏജന്റുകൾ · ഐച്ഛികം");
   $("#notice").textContent = tr(
-    "Optional AI chat for public samples. Connect your model in settings. Chat goes to your provider. Keep personal records in the private form.",
+    "Use the guide above without a key. For advanced agent chat, connect a provider here. Only use fictional examples. Your provider receives chat messages.",
     "സാമ്പിളുകൾക്കുള്ള AI ചാറ്റ്. സെറ്റിങ്ങിൽ മോഡൽ ബന്ധിപ്പിക്കുക. ചാറ്റ് സേവനദാതാവിന് പോകും. സ്വകാര്യ വിവരങ്ങൾ ഫോമിൽ മാത്രം നൽകുക.",
   );
   const glyph = (path) => '<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>';
@@ -136,8 +137,7 @@ function render() {
     <p>${tr("Took a break in the heat? See if your offer’s time exception could change your delivery bonus.", "ചൂടിൽ വിശ്രമമെടുത്തോ? ഓഫറിലെ സമയ ഇളവ് ബോണസിനെ എങ്ങനെ ബാധിക്കുമെന്ന് നോക്കാം.")}</p>
     <button type="button" id="example">${tr("Explore a sample shift","മാതൃക നോക്കാം")} &nbsp; →</button></div>`;
   if (cfg.i) {
-    $("#quick").hidden = true;
-    $("#ask").href = "#assistant";
+
     return publisher();
   }
   $("#example").onclick = () => {
@@ -262,9 +262,7 @@ function render() {
             html(rec.source) +
             " · " +
             (rec.current ? tr("Current", "നിലവിൽ") : tr("Superseded", "പഴയത്")) +
-            "</summary><pre>" +
-            html(JSON.stringify(rec, null, 2)) +
-            "</pre></details>";
+            "</summary>" + recordView(rec) + "</details>";
       }
       summary.innerHTML +=
         '<button type="button" class="sub" id="closeCase">' +
@@ -291,10 +289,11 @@ function render() {
     const pending = values.statement === "pending";
     terms.hidden = pending;
     form.elements.posted.closest("label").hidden = pending;
-    const required = !pending && values.exception === "heat" && local().r.reason === "bulletin";
+    const reason = local().r.reason;
+    const required = !pending && values.exception === "heat" && reason === "bulletin";
     if (required && weather.hidden) weather.open = true;
     weather.hidden = pending || values.exception !== "heat" ||
-      ["orders","normal"].includes(local().r.reason);
+      ["orders","normal"].includes(reason);
   };
   updateEvidence();
   form.oninput = () => {
@@ -506,9 +505,9 @@ function consent(url, title) {
       "Only the sample lookup fields below will be sent. Your order count and pay stay here. The publisher can see your IP address.",
       "താഴെയുള്ള മാതൃകാ വിവരങ്ങൾ മാത്രം അയയ്ക്കും. ഓർഡർ എണ്ണവും വേതനവും ഇവിടെ തുടരും. സൈറ്റിന് IP കാണാം.",
     ) +
-    "</p><pre>GET " +
+    "</p><details open><summary>"+tr("Exact request","അയയ്ക്കുന്ന വിവരങ്ങൾ")+"</summary><pre>GET " +
     html(url) +
-    '</pre><div class="actions"><button value="yes">' +
+    '</pre></details><div class="actions"><button value="yes">' +
     tr("Allow once", "അനുവദിക്കുക") +
     '</button><button class="sub" value="no" autofocus>' +
     tr("Decline", "വേണ്ട") +
@@ -572,6 +571,20 @@ async function runDemo() {
   if(!signal.aborted)prior=now
   return { s, t, b, links, r: evaluate(s, t, b),previous,now };
 }
+function recordView(r) {
+  const at = value => Number.isInteger(value) ? String(Math.floor(value/60)).padStart(2,"0")+":"+String(value%60).padStart(2,"0") : "—";
+  return '<article class="source-card"><small>'+html(r.source)+'</small><h3>'+html(r.zone)+' · '+html(r.day)+'</h3>'+
+    (r.offer ? row(tr("Offer","ഓഫർ"),r.offer+" · v"+r.version)+
+      row(tr("Shift (IST)","ഷിഫ്റ്റ്"),at(r.start)+" – "+at(r.end))+
+      row(tr("Delivery target","ഡെലിവറി ലക്ഷ്യം"),r.min)+row(tr("Minutes online","ഓൺലൈൻ മിനിറ്റ്"),r.threshold)+
+      row(tr("Bonus","ബോണസ്"),money(r.amount))+
+      "<p>"+(r.exception==="heat"?tr("An orange or red heatwave warning at shift start waives the time requirement only.","ഷിഫ്റ്റ് തുടങ്ങുമ്പോൾ ഓറഞ്ച് അല്ലെങ്കിൽ ചുവപ്പ് ഉഷ്ണതരംഗ മുന്നറിയിപ്പുണ്ടെങ്കിൽ സമയത്തിൽ മാത്രം ഇളവ്."):tr("No time waiver.","സമയ ഇളവില്ല."))+"</p>"
+    : row(tr("Hazard","അപകടം"),r.hazard==="heatwave"?tr("Heatwave","ഉഷ്ണതരംഗം"):tr("Mixed hazards","ഒന്നിലധികം അപകടങ്ങൾ"))+
+      row(tr("Severity","തീവ്രത"),r.hazard==="heatwave"?r.level:tr("Heat level unknown","തീവ്രത വ്യക്തമല്ല"))+
+      row(tr("Issued (IST)","പ്രസിദ്ധീകരിച്ചത്"),at(r.issued))+row(tr("Validity (IST)","കാലാവധി"),at(r.from)+" – "+at(r.until)))+
+    '<p>'+ (r.current?tr("Current record","നിലവിലെ രേഖ"):tr("Superseded","പഴയ രേഖ"))+'</p></article>';
+}
+
 function show() {
   const out = $("#result");
   window.onbeforeprint = null;
@@ -651,7 +664,7 @@ function show() {
       .map(
         (l) =>
           '<a target="_blank" rel="noreferrer" href="' +
-          html(l.url) +
+          html(new URL(l.url).origin + "/#" + l.source) +
           '">' +
           l.source +
           " →</a>",
@@ -660,9 +673,7 @@ function show() {
     (demo && t
       ? "<details><summary>" +
         tr("Source details", "രേഖകൾ") +
-        "</summary><pre>" +
-        html(JSON.stringify({ offer: t, bulletin: b }, null, 2)) +
-        "</pre></details>"
+        "</summary>" + recordView(t) + (b ? recordView(b) : "") + "</details>"
       : "") +
     (known && t
       ? "<p>" +
@@ -702,7 +713,9 @@ function show() {
   }
   if(demo&&result.now){
    const audit=document.createElement("details")
-   audit.innerHTML="<summary>"+tr("Evidence log","രേഖകൾ")+" · "+links.length+"</summary><pre>"+html(JSON.stringify(result.now,null,2))+"</pre>"+(result.previous?"<p>"+tr("Previous records · history only","മുമ്പത്തെ രേഖകൾ")+"</p><pre>"+html(JSON.stringify(result.previous,null,2))+"</pre>":"")
+   const history = entry => "<p>"+html(entry.at)+"</p>"+entry.origins.map(u=>"<p>"+html(new URL(u).hostname)+"</p>").join("")
+      + (entry.offer ? recordView(entry.offer) : "") + (entry.bulletin ? recordView(entry.bulletin) : "");
+   audit.innerHTML="<summary>"+tr("Evidence log","രേഖകൾ")+" · "+links.length+"</summary>"+history(result.now)+(result.previous?"<h3>"+tr("Previous records · history only","മുമ്പത്തെ രേഖകൾ")+"</h3>"+history(result.previous):"")
    out.append(audit)
   }
   const ta = $("#result textarea");
@@ -784,7 +797,7 @@ function publisher() {
   const offers = cfg.i === 1,
     prefix = cfg.i === 3 ? "alt" : "";
   $("#top div").innerHTML =
-    "<small>RestClause / Sample publisher</small><h1>" +
+    "<small>BonusLens / Sample publisher</small><h1>" +
     tr(
       offers ? "Offer book" : prefix ? "Second archive" : "Heat archive",
       offers ? "ഓഫറുകൾ" : prefix ? "മറ്റൊരു ആർക്കൈവ്" : "മുന്നറിയിപ്പുകൾ",
@@ -802,15 +815,15 @@ function publisher() {
   for (const file of offers ? ["offer"] : [prefix + "B17", prefix + "B18"]) {
     const block = document.createElement("div");
     $("#records").append(block);
-    block.innerHTML =
-      '<a href="' + file + '.json">' + file + ".json →</a><pre>…</pre>";
-    fetch(file + ".json", { cache: "no-store" })
-      .then((x) => x.json())
-      .then(
-        (x) =>
-          (block.querySelector("pre").textContent = JSON.stringify(x, null, 2)),
-      )
-      .catch(() => (block.querySelector("pre").textContent = "Unavailable"));
+    block.textContent = tr("Loading record…","രേഖ തുറക്കുന്നു…");
+    fetch(file + ".json", {cache:"no-store",credentials:"omit",redirect:"error"})
+      .then(response=>{if(!response.ok)throw Error();return response.json()})
+      .then(raw=>{
+        const record=publicRecord(raw,file);
+        block.id=record.source;
+        block.innerHTML=recordView(record);
+        if(location.hash==="#"+block.id) block.scrollIntoView();
+      }).catch(()=>{block.textContent=tr("Record unavailable or invalid.","രേഖ ലഭ്യമല്ല.")});
   }
   if (!offers) return;
   const local=location.origin==="http://127.0.0.1:8701";

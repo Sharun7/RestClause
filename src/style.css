@@ -630,3 +630,31 @@ dialog::backdrop{backdrop-filter:blur(5px)}
 #result .actions{gap:8px}
 #result button{font-size:14px;padding:12px}
 @media print{#result:not(:empty){border:none;padding:0}}
+
+.source-card{border:1px solid var(--line);background:#f6faf8;border-radius:16px;padding:18px;margin:16px 0;overflow-wrap:anywhere}
+.source-card h3{margin-top:7px}
+.source-card .row{font-size:14px;padding:9px 0}
+#records{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr));gap:16px}
+#records>div{scroll-margin:20px}
+#review{scroll-margin:24px}
+.writer{margin-top:20px}
+.writer button{margin-top:10px}
+#quick input{margin-top:12px}
+footer details{border:none}
+footer summary{font-size:13px}
+#result:has(.source-card) details[open]{margin-bottom:16px}
+
+#quick,#assistant,nav,footer{overflow-wrap:anywhere}
+#quick h2:lang(ml),#advanced:lang(ml){font-size:19px}
+#agent-app .ns-header{flex-wrap:wrap;height:auto}
+#agent-app .ns-main{width:100%;margin:0}
+#agent-app .ns-chat,#agent-app .ns-llmbadge{min-width:0;overflow-wrap:anywhere}
+#agent-app .ns-settings-body input{max-width:100%}
+#agent-app .ns-start-actions{flex-wrap:wrap}
+#agent-app .ns-settings-body{overflow:auto}
+@media(max-width:480px){#assistant{padding:12px}#agent-app .ns-header{gap:4px}}
+
+#agent-app .ns-chat{width:100%;max-width:100%;flex-basis:auto}
+#agent-app .ns-main{max-width:100%;padding:0}
+#agent-app .ns-header{max-width:100%}
+@media(max-width:480px){#agent-app .ns-shell,#agent-app .ns-app{min-width:0;width:100%}}

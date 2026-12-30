@@ -55,7 +55,7 @@ for (const [i, name] of names.entries()) {
     "import {register} from '../site-actions.js'; export const registerActions=a=>register(a,true)",
   );
   const manifest = {
-    brand: "RestClause · " + name,
+    brand: "BonusLens · " + name,
     networks: [
       {
         name,

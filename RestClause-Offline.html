@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="referrer" content="no-referrer" />
     <meta name="theme-color" content="#063c39" />
-    <title>RestClause · Shift bonus check</title>
+    <title>BonusLens · Shift bonus check</title>
     <style>* {
   box-sizing: border-box;
 }
@@ -638,6 +638,34 @@ dialog::backdrop{backdrop-filter:blur(5px)}
 #result .actions{gap:8px}
 #result button{font-size:14px;padding:12px}
 @media print{#result:not(:empty){border:none;padding:0}}
+
+.source-card{border:1px solid var(--line);background:#f6faf8;border-radius:16px;padding:18px;margin:16px 0;overflow-wrap:anywhere}
+.source-card h3{margin-top:7px}
+.source-card .row{font-size:14px;padding:9px 0}
+#records{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr));gap:16px}
+#records>div{scroll-margin:20px}
+#review{scroll-margin:24px}
+.writer{margin-top:20px}
+.writer button{margin-top:10px}
+#quick input{margin-top:12px}
+footer details{border:none}
+footer summary{font-size:13px}
+#result:has(.source-card) details[open]{margin-bottom:16px}
+
+#quick,#assistant,nav,footer{overflow-wrap:anywhere}
+#quick h2:lang(ml),#advanced:lang(ml){font-size:19px}
+#agent-app .ns-header{flex-wrap:wrap;height:auto}
+#agent-app .ns-main{width:100%;margin:0}
+#agent-app .ns-chat,#agent-app .ns-llmbadge{min-width:0;overflow-wrap:anywhere}
+#agent-app .ns-settings-body input{max-width:100%}
+#agent-app .ns-start-actions{flex-wrap:wrap}
+#agent-app .ns-settings-body{overflow:auto}
+@media(max-width:480px){#assistant{padding:12px}#agent-app .ns-header{gap:4px}}
+
+#agent-app .ns-chat{width:100%;max-width:100%;flex-basis:auto}
+#agent-app .ns-main{max-width:100%;padding:0}
+#agent-app .ns-header{max-width:100%}
+@media(max-width:480px){#agent-app .ns-shell,#agent-app .ns-app{min-width:0;width:100%}}
 </style>
   </head>
   <body>
@@ -654,7 +682,7 @@ dialog::backdrop{backdrop-filter:blur(5px)}
               stroke-width="2.4"
               stroke-linecap="round"
             /></svg
-          >RestClause</a
+          >BonusLens</a
         >
         <a id="ask" href="#quick">Ask the guide ↓</a
         ><button id="lang" type="button">മലയാളം</button>
@@ -664,7 +692,7 @@ dialog::backdrop{backdrop-filter:blur(5px)}
       <div id="top"></div>
       <section id="workspace"></section>
       <section id="quick" class="card"></section>
-      <p hidden id="notice"></p><footer>RestClause · Offline edition · Local records only</footer>
+      <p hidden id="notice"></p><footer>BonusLens · Offline edition · Local records only</footer>
     </main>
     <dialog aria-label="Permission"><form method="dialog" id="consent"></form></dialog>
     <script>"use strict";
@@ -958,7 +986,7 @@ function makeCase(result) {
   return saved;
 }
 
-// Local topic matching only. The model-backed chat is mounted separately.
+// Local retrieval over bilingual example questions. No network or ledger access.
 const topics = [
   [
     /pending|final|statement|bonus|ബോണസ്|സ്റ്റേറ്റ്മെന്റ്|ലഭിച്ചില്ല/i,
@@ -996,15 +1024,96 @@ const topics = [
     "സ്വകാര്യ പകർപ്പ് സൂക്ഷിച്ച് ചോദ്യത്തിന്റെ ഫയൽ മാത്രം നൽകുക. പരിശോധിക്കുന്നയാൾ എന്റെ ഷിഫ്റ്റിൽ അത് തുറന്ന് മറുപടി സേവ് ചെയ്യണം. സ്വകാര്യ പകർപ്പ് തുറന്ന് മറുപടി വായിക്കാം.",
   ],
 ];
+// Nearest-neighbour intent model over character n-grams, tolerant of inflection and typos.
+const examples = [
+  ["which amount","no bonus posted","bonus missing","final statement","pending","സ്റ്റേറ്റ്മെന്റ്","ബോണസ് ലഭിച്ചില്ല","ബോണസ് കിട്ടിയില്ല"],
+  ["heat break","time waiver","orange warning","heatwave","heat exception","ചൂട്","ഉഷ്ണതരംഗം","സമയ ഇളവ്","ഇടവേള"],
+  ["what gets shared","keep data private","privacy","who can see my data","സ്വകാര്യത","എന്റെ വിവരങ്ങൾ"],
+  ["missing evidence","old offer","offer version","which documents","തെളിവ്","രേഖകൾ","ഓഫർ പതിപ്പ്"],
+  ["contact support","review my shift","reply","dispute the result","സപ്പോർട്ട്","പരിശോധന","മറുപടി"],
+];
+function features(s) {
+  const tokens=new Set();
+  for(const word of s.normalize("NFC").toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu)||[]){
+    const padded=" "+word+" ";
+    for(let k=0;k+3<=padded.length;k++) tokens.add(padded.slice(k,k+3));
+  }
+  return tokens;
+}
+const samples=examples.flatMap((group,i)=>group.map(q=>[features(q),i]));
+function classify(s){
+  const input=features(s);
+  let score=0.25, best=-1;
+  for(const [set,i] of samples){
+    let overlap=0;
+    for(const x of set) if(input.has(x)) overlap++;
+    const similarity=overlap/Math.sqrt(input.size*set.size);
+    if(similarity>score){best=i;score=similarity;}
+  }
+  return best>=0?best:topics.findIndex(([pattern])=>pattern.test(s));
+}
+
+let localWorker;
+function addWriter(el,tr,input){
+  if(location.protocol==="file:" || typeof Worker==="undefined")return;
+  const writer=document.createElement("details");
+  writer.className="writer";
+  writer.innerHTML="<summary>"+tr("Draft a support question with on-device AI","AI ഉപയോഗിച്ച് ചോദ്യം തയ്യാറാക്കുക")+"</summary><p>"+
+    tr("SmolLM2 runs here without a key. First use downloads the model and runtime from Hugging Face and jsDelivr. Use Wi-Fi. Only a topic goes to the model. Your shift and typed text stay out of the prompt. Check the English draft before sharing.",
+       "കീ വേണ്ട. ആദ്യം Hugging Face, jsDelivr എന്നിവയിൽ നിന്ന് മോഡലും സോഫ്റ്റ്‌വെയറും ഡൗൺലോഡ് ചെയ്യും. വൈഫൈ ഉപയോഗിക്കുക. വിഷയം മാത്രം മോഡലിന് നൽകും. ഇംഗ്ലീഷ് ചോദ്യം വായിച്ച് തിരുത്തുക.")+
+    '</p><button type="button" id="writeLocal">'+tr("Generate question","ചോദ്യം തയ്യാറാക്കുക")+'</button> <button class="sub" type="button" hidden id="cancelLocal">'+tr("Stop","നിർത്തുക")+'</button><p aria-live="polite"></p><textarea aria-label="AI draft" hidden rows="3"></textarea>';
+  el.append(writer);
+  const [start,cancel]=writer.querySelectorAll("button"), status=writer.querySelector("[aria-live]"),draft=writer.querySelector("textarea");
+  let timeout;
+  function finish(message,abort=false){
+    clearTimeout(timeout);
+    if(abort){localWorker?.terminate();localWorker=null;}
+    start.disabled=false;cancel.hidden=true;status.textContent=message;
+  }
+  cancel.onclick=()=>finish(tr("Stopped.","നിർത്തി."),true);
+  start.onclick=()=>{
+    const i=topics.findIndex(t=>t.includes(input.value));
+    const intent=i>=0?i:classify(input.value);
+    const prompt=[
+      "Confirm the bonus recorded on my final statement.",
+      "Check whether the heatwave waiver applied to my online time.",
+      "Explain what information is needed for a review.",
+      "Send the version of the offer I accepted.",
+      "Review the bonus calculation for my shift."
+    ][intent]||"Check whether the heatwave waiver applied to my online time.";
+    draft.hidden=true;start.disabled=true;cancel.hidden=false;
+    status.textContent=tr("Preparing the local model…","മോഡൽ തയ്യാറാക്കുന്നു…");
+    const fallback=()=>{
+      finish(tr("Model unavailable or draft unsuitable. Here is an editable template.","മോഡൽ ഉപയോഗിക്കാനായില്ല. തിരുത്താവുന്ന മാതൃക താഴെ."),true);
+      draft.value="Could you please "+prompt[0].toLowerCase()+prompt.slice(1,-1)+"?";draft.hidden=false;
+    };
+    timeout=setTimeout(fallback,180000);
+    try{
+      localWorker??=new Worker("./draft-worker.js",{type:"module"});
+      localWorker.onerror=fallback;
+      localWorker.onmessage=({data})=>{
+        if(data.progress!==undefined){status.textContent=tr("Model download · ","ഡൗൺലോഡ് · ")+data.progress+"%";return;}
+        let answer=data.answer?.replace(/^["']|["']$/g,"");
+        if(answer && /^The [^.!?]+[.]$/i.test(answer))
+          answer="Could you confirm whether "+answer[0].toLowerCase()+answer.slice(1,-1)+"?";
+        if(!answer || !/^[^.!?]+[?]$/.test(answer)||answer.length>230 || !/bonus|statement|offer|time|support|review|information|heatwave/i.test(answer)||/[₹$0-9]|guarantee|entitled|refund|https?:/i.test(answer))return fallback();
+        finish(tr("AI draft · Edit before sharing","AI മാതൃക · പങ്കിടുന്നതിന് മുമ്പ് തിരുത്തുക"));
+        draft.value=answer;draft.hidden=false;
+      };
+      localWorker.postMessage(prompt);
+    }catch{fallback();}
+  };
+}
 function mountGuide(tr) {
+  document.querySelector("#cancelLocal:not([hidden])")?.click();
   const el = document.querySelector("#quick");
   el.replaceChildren();
   const heading = document.createElement("h2");
-  heading.textContent = tr("Quick help", "സഹായം");
+  heading.textContent = tr("Ask BonusLens", "ബോണസ്‌ലെൻസിനോട് ചോദിക്കാം");
   const text = document.createElement("p");
   text.textContent = tr(
-    "Choose a topic or search in English or Malayalam. Works offline on this device.",
-    "ഒരു വിഷയം തിരഞ്ഞെടുക്കുക അല്ലെങ്കിൽ ചോദ്യം എഴുതുക. ഇന്റർനെറ്റ് ആവശ്യമില്ല.",
+    "No key needed. Ask about a shift, try RC01, RC02, RC04 or RC07, or draft a question using on-device AI.",
+    "കീ വേണ്ട. ഒരു വിഷയം തിരഞ്ഞെടുക്കുക അല്ലെങ്കിൽ RC01, RC02, RC04, RC07 എന്നിവയിൽ ഒന്ന് എഴുതുക.",
   );
   const input = document.createElement("input");
   input.type = "search";
@@ -1032,15 +1141,27 @@ function mountGuide(tr) {
     button.className = "sub";
     button.textContent = tr(item[1], item[2]);
     button.onclick = () => {
-      input.value = "";
+      input.value = tr(item[1],item[2]);
       display(item);
     };
     buttons.append(button);
   }
-  input.oninput = () =>
-    display(topics.find(([pattern]) => pattern.test(input.value)));
+  const cases = {
+    RC01: ["Six deliveries met the order target. The fictional heatwave waiver covers the missing 15 minutes. Compare the offer and warning in the demo before requesting review.", "ആറ് ഡെലിവറി പൂർത്തിയായി. 15 മിനിറ്റ് കുറവുണ്ട്. മാതൃകയിലെ ഇളവ് സമയത്തിന് ബാധകമാണ്. പരിശോധനയ്ക്ക് മുമ്പ് രേഖകൾ ഒത്തുനോക്കുക."],
+    RC02: ["Only five deliveries qualify. The waiver cannot change the six-order requirement. No weather lookup is needed.", "അഞ്ച് ഡെലിവറി മാത്രം. ആറെന്ന നിബന്ധന തുടരും. മുന്നറിയിപ്പ് ആവശ്യമില്ല."],
+    RC07: ["The colour covers several hazards. Ask for a heatwave-specific bulletin valid at noon. The amount stays unknown.", "ഒരേ നിറം പല അപകടങ്ങൾക്കും ബാധകമാണ്. ഉച്ചയ്ക്ക് ബാധകമായ ഉഷ്ണതരംഗ രേഖ വേണം. തുക വ്യക്തമല്ല."],
+    RC04: ["A separate revised sample statement matches the calculation. A review receipt alone cannot prove a correction.", "പുതുക്കിയ മാതൃകയിൽ തുകകൾ തുല്യമാണ്. രസീത് മാത്രം തിരുത്തലിന്റെ തെളിവല്ല."]
+  };
+  input.oninput = () => {
+    const code=input.value.toUpperCase().match(/\bRC0[1247]\b/)?.[0];
+    if(!code)return display(topics[classify(input.value)]);
+    reply.hidden=false;
+    reply.textContent=tr("Fictional example · ","സാങ്കൽപ്പിക മാതൃക · ")+code+" — "+tr(...cases[code]);
+  };
   display();
+  input.maxLength=300;
   el.append(heading, text, input, buttons, reply);
+  addWriter(el,tr,input);
 }
 
 const by = (id) => document.getElementById(id);
@@ -1050,7 +1171,7 @@ function save(name, data) {
   );
   const a = document.createElement("a");
   a.href = url;
-  a.download = "RestClause-" + name + ".json";
+  a.download = "BonusLens-" + name + ".json";
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
@@ -1385,12 +1506,13 @@ const states = {
   match: ["Amounts match", "തുകകൾ തുല്യമാണ്"],
 };
 function render() {
-  mountGuide(tr);
+  mountGuide(tr, cfg.i);
   document.documentElement.lang = ml ? "ml" : "en";
   $("#lang").textContent = ml ? "English" : "മലയാളം";
   $("#ask").textContent = tr("Help", "സഹായം");
+  if ($("#advanced")) $("#advanced").textContent=tr("Connected agents · Optional","നെറ്റ്‌വർക്ക് ഏജന്റുകൾ · ഐച്ഛികം");
   $("#notice").textContent = tr(
-    "Optional AI chat for public samples. Connect your model in settings. Chat goes to your provider. Keep personal records in the private form.",
+    "Use the guide above without a key. For advanced agent chat, connect a provider here. Only use fictional examples. Your provider receives chat messages.",
     "സാമ്പിളുകൾക്കുള്ള AI ചാറ്റ്. സെറ്റിങ്ങിൽ മോഡൽ ബന്ധിപ്പിക്കുക. ചാറ്റ് സേവനദാതാവിന് പോകും. സ്വകാര്യ വിവരങ്ങൾ ഫോമിൽ മാത്രം നൽകുക.",
   );
   const glyph = (path) => '<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>';
@@ -1409,8 +1531,7 @@ function render() {
     <p>${tr("Took a break in the heat? See if your offer’s time exception could change your delivery bonus.", "ചൂടിൽ വിശ്രമമെടുത്തോ? ഓഫറിലെ സമയ ഇളവ് ബോണസിനെ എങ്ങനെ ബാധിക്കുമെന്ന് നോക്കാം.")}</p>
     <button type="button" id="example">${tr("Explore a sample shift","മാതൃക നോക്കാം")} &nbsp; →</button></div>`;
   if (cfg.i) {
-    $("#quick").hidden = true;
-    $("#ask").href = "#assistant";
+
     return publisher();
   }
   $("#example").onclick = () => {
@@ -1535,9 +1656,7 @@ function render() {
             html(rec.source) +
             " · " +
             (rec.current ? tr("Current", "നിലവിൽ") : tr("Superseded", "പഴയത്")) +
-            "</summary><pre>" +
-            html(JSON.stringify(rec, null, 2)) +
-            "</pre></details>";
+            "</summary>" + recordView(rec) + "</details>";
       }
       summary.innerHTML +=
         '<button type="button" class="sub" id="closeCase">' +
@@ -1564,10 +1683,11 @@ function render() {
     const pending = values.statement === "pending";
     terms.hidden = pending;
     form.elements.posted.closest("label").hidden = pending;
-    const required = !pending && values.exception === "heat" && local().r.reason === "bulletin";
+    const reason = local().r.reason;
+    const required = !pending && values.exception === "heat" && reason === "bulletin";
     if (required && weather.hidden) weather.open = true;
     weather.hidden = pending || values.exception !== "heat" ||
-      ["orders","normal"].includes(local().r.reason);
+      ["orders","normal"].includes(reason);
   };
   updateEvidence();
   form.oninput = () => {
@@ -1779,9 +1899,9 @@ function consent(url, title) {
       "Only the sample lookup fields below will be sent. Your order count and pay stay here. The publisher can see your IP address.",
       "താഴെയുള്ള മാതൃകാ വിവരങ്ങൾ മാത്രം അയയ്ക്കും. ഓർഡർ എണ്ണവും വേതനവും ഇവിടെ തുടരും. സൈറ്റിന് IP കാണാം.",
     ) +
-    "</p><pre>GET " +
+    "</p><details open><summary>"+tr("Exact request","അയയ്ക്കുന്ന വിവരങ്ങൾ")+"</summary><pre>GET " +
     html(url) +
-    '</pre><div class="actions"><button value="yes">' +
+    '</pre></details><div class="actions"><button value="yes">' +
     tr("Allow once", "അനുവദിക്കുക") +
     '</button><button class="sub" value="no" autofocus>' +
     tr("Decline", "വേണ്ട") +
@@ -1824,6 +1944,20 @@ async function runDemo() {
   if(!signal.aborted)prior=now
   return { s, t, b, links, r: evaluate(s, t, b),previous,now };
 }
+function recordView(r) {
+  const at = value => Number.isInteger(value) ? String(Math.floor(value/60)).padStart(2,"0")+":"+String(value%60).padStart(2,"0") : "—";
+  return '<article class="source-card"><small>'+html(r.source)+'</small><h3>'+html(r.zone)+' · '+html(r.day)+'</h3>'+
+    (r.offer ? row(tr("Offer","ഓഫർ"),r.offer+" · v"+r.version)+
+      row(tr("Shift (IST)","ഷിഫ്റ്റ്"),at(r.start)+" – "+at(r.end))+
+      row(tr("Delivery target","ഡെലിവറി ലക്ഷ്യം"),r.min)+row(tr("Minutes online","ഓൺലൈൻ മിനിറ്റ്"),r.threshold)+
+      row(tr("Bonus","ബോണസ്"),money(r.amount))+
+      "<p>"+(r.exception==="heat"?tr("An orange or red heatwave warning at shift start waives the time requirement only.","ഷിഫ്റ്റ് തുടങ്ങുമ്പോൾ ഓറഞ്ച് അല്ലെങ്കിൽ ചുവപ്പ് ഉഷ്ണതരംഗ മുന്നറിയിപ്പുണ്ടെങ്കിൽ സമയത്തിൽ മാത്രം ഇളവ്."):tr("No time waiver.","സമയ ഇളവില്ല."))+"</p>"
+    : row(tr("Hazard","അപകടം"),r.hazard==="heatwave"?tr("Heatwave","ഉഷ്ണതരംഗം"):tr("Mixed hazards","ഒന്നിലധികം അപകടങ്ങൾ"))+
+      row(tr("Severity","തീവ്രത"),r.hazard==="heatwave"?r.level:tr("Heat level unknown","തീവ്രത വ്യക്തമല്ല"))+
+      row(tr("Issued (IST)","പ്രസിദ്ധീകരിച്ചത്"),at(r.issued))+row(tr("Validity (IST)","കാലാവധി"),at(r.from)+" – "+at(r.until)))+
+    '<p>'+ (r.current?tr("Current record","നിലവിലെ രേഖ"):tr("Superseded","പഴയ രേഖ"))+'</p></article>';
+}
+
 function show() {
   const out = $("#result");
   window.onbeforeprint = null;
@@ -1903,7 +2037,7 @@ function show() {
       .map(
         (l) =>
           '<a target="_blank" rel="noreferrer" href="' +
-          html(l.url) +
+          html(new URL(l.url).origin + "/#" + l.source) +
           '">' +
           l.source +
           " →</a>",
@@ -1912,9 +2046,7 @@ function show() {
     (demo && t
       ? "<details><summary>" +
         tr("Source details", "രേഖകൾ") +
-        "</summary><pre>" +
-        html(JSON.stringify({ offer: t, bulletin: b }, null, 2)) +
-        "</pre></details>"
+        "</summary>" + recordView(t) + (b ? recordView(b) : "") + "</details>"
       : "") +
     (known && t
       ? "<p>" +
@@ -1948,7 +2080,9 @@ function show() {
   }
   if(demo&&result.now){
    const audit=document.createElement("details")
-   audit.innerHTML="<summary>"+tr("Evidence log","രേഖകൾ")+" · "+links.length+"</summary><pre>"+html(JSON.stringify(result.now,null,2))+"</pre>"+(result.previous?"<p>"+tr("Previous records · history only","മുമ്പത്തെ രേഖകൾ")+"</p><pre>"+html(JSON.stringify(result.previous,null,2))+"</pre>":"")
+   const history = entry => "<p>"+html(entry.at)+"</p>"+entry.origins.map(u=>"<p>"+html(new URL(u).hostname)+"</p>").join("")
+      + (entry.offer ? recordView(entry.offer) : "") + (entry.bulletin ? recordView(entry.bulletin) : "");
+   audit.innerHTML="<summary>"+tr("Evidence log","രേഖകൾ")+" · "+links.length+"</summary>"+history(result.now)+(result.previous?"<h3>"+tr("Previous records · history only","മുമ്പത്തെ രേഖകൾ")+"</h3>"+history(result.previous):"")
    out.append(audit)
   }
   const ta = $("#result textarea");

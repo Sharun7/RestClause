@@ -23,6 +23,9 @@ with sync_playwright() as p:
     t.click("#private")
     t.fill('#quick input' ,'ഉഷ്ണതരംഗം')
     assert 'warning' in t.inner_text('#quick [role=status]')
+    t.fill('#quick input','Why was RC07 inconclusive?')
+    assert 'hazards' in t.inner_text('#quick [role=status]')
+    assert t.locator('#writeLocal').count()==1
     t.click('#demo')
     for case,archive,answers,expected in [('RC01','2','n','More evidence'),('RC01','2','yn','More evidence'),('RC02','2','y','Amounts match'),('RC04','2','yy','Amounts match'),('RC07','2','yy','More evidence'),('RC01','3','yy','+₹120'),('RC01','2','yy','+₹120')]:
         t.select_option('[name=caseId]',case)
@@ -41,6 +44,9 @@ with sync_playwright() as p:
     with t.expect_popup() as win:
         t.locator('#result a').last.click()
     u=win.value
+    u.locator('#records .source-card').wait_for()
+    assert '210' in u.inner_text('#records')
+    assert not u.locator('#records pre').count()
     u.click('#file')
     u.click('#review summary')
     u.click('#review form button')

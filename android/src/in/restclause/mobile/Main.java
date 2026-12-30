@@ -57,7 +57,7 @@ public class Main extends Activity {
    root=new LinearLayout(this);root.setOrientation(1);root.setBackgroundColor(PAPER);
    if(android.os.Build.VERSION.SDK_INT>=35)root.setOnApplyWindowInsetsListener((v,i)->{v.setPadding(0,i.getSystemWindowInsetTop(),0,i.getSystemWindowInsetBottom());return i;});
    LinearLayout head=box(root,true,PAPER,12);
-   label(head,"  RestClause",21,INK,true);
+   label(head,"  BonusLens",21,INK,true);
    Button lang=btn(head,t("മലയാളം","English"),MINT,JADE,()->{save();if(Objects.equals(draft,generated))draft=null;ml=!ml;render(screen);});
    lang.setLayoutParams(new LinearLayout.LayoutParams(dp(105),-2));
    ScrollView scroll=new ScrollView(this);root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
@@ -186,7 +186,7 @@ public class Main extends Activity {
     if(r.known)detail=a[6]+t(" deliveries, "," ഡെലിവറി, ")+a[7]+t(" minutes online, bonus "," മിനിറ്റ് ഓൺലൈൻ, ബോണസ് ")+price(r.paid)+". "+detail;
     if(draft==null)draft=generated=(demo?t("Fictional example. ","ഉദാഹരണം. "):"")+a[0]+" v"+a[1]+" · "+a[3]+t(" — Which conditions determined the bonus? "," — ബോണസ് തീരുമാനിച്ച വ്യവസ്ഥകൾ ഏതൊക്കെ? ")+detail;
     field(22,"Edit before sharing","പങ്കിടും മുമ്പ് തിരുത്തുക","",1);
-    btn(page,t("Share question","ചോദ്യം പങ്കിടുക"),JADE,WHITE,()->{save();if(!draft.isEmpty())startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,draft),"RestClause"));});
+    btn(page,t("Share question","ചോദ്യം പങ്കിടുക"),JADE,WHITE,()->{save();if(!draft.isEmpty())startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,draft),"BonusLens"));});
    }
    btn(page,t("Edit shift","തിരുത്തുക"),WHITE,JADE,()->open(1));btn(page,t("Clear","മായ്ക്കുക"),WHITE,JADE,this::clear);
  }
