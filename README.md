@@ -2,7 +2,7 @@
 
 **Did a heat break change my delivery bonus?**
 
-[Open the rider desk](https://restclause.aglowcoconut10.chatgpt.site/) · [Read the project report](docs/RestClause-Report.pdf) · [Android test APK](release/RestClause.apk) · [Verification](docs/public/README.md)
+[Open the rider desk](https://restclause.aglowcoconut10.chatgpt.site/) · [Read the project report](docs/RestClause-Report.pdf) · [Android test APK](release/RestClause.apk) · [Verification](docs/public/README.md) · [Product assessment](docs/Assessment.md)
 
 ![RestClause showing a Kerala shift, the layered rupee model and the private bonus checker](docs/rider-desk.png)
 
