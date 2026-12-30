@@ -39,8 +39,8 @@ for (const [i, name] of names.entries()) {
   const description = [
     "Explain how to check a shift bonus and test synthetic delivery cases.",
     "Look up the public fictional RC6 revision 3 terms.",
-    "Read the synthetic Palakkad warning at noon.",
-    "Read an alternative public sample heat record.",
+    "Read the fictional Palakkad heat warning. Bulletin B17 is the record for case RC01. Bulletin B18 is the record for RC07.",
+    "Read the alternate fictional heat record. Bulletin B17 is the record for case RC01. Bulletin B18 is the record for RC07.",
   ][i];
   const sample_queries = [
     i
@@ -133,7 +133,7 @@ for (const [i, name] of names.entries()) {
       i
         ? "Use " +
             tool +
-            " to read the requested sample. Identify it as fictional."
+            " to read the requested sample. Identify it as fictional." + (i >= 2 ? " Always call the tool for bulletin questions. B17 and B18 are bulletin numbers, not case IDs. For B17 call the tool with id RC01 unless RC02 or RC04 is specified. For B18 use RC07. Report only the hazard and severity actually returned. A mixed warning has no confirmed heat level." : "")
         : "Use website_read_demo_case for a named sample. Ask evidence_planner which public records to check. For private cases guide the visitor to My shift. Never solicit or forward private details.",
       i ? [tool] : [tool, "evidence_planner"],
     ),
