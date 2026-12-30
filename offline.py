@@ -5,6 +5,7 @@ def read(f):return (src/f).read_text(encoding="utf8")
 def data(f,m):return 'data:'+m+';base64,'+base64.b64encode((src/f).read_bytes()).decode()
 page=read('index.html').replace('<link rel="stylesheet" href="./style.css" />','<style>'+read('style.css')+'</style>').replace('href="./"','href="#top"')
 page=re.sub('<section id="assistant">.*?</footer>','<p hidden id="notice"></p><footer>RestClause · Offline edition · Local records only</footer>',page,flags=re.S)
+page=page.replace('<script type="module" src="./object.js"></script>','').replace('token.png',data('token.png','image/png'))
 page=page.replace('<main>','<main><p class="tip">Offline edition · No server required. AI chat and live partner connections are available only in the full app.</p>')
 js='const cfg={i:0};const snapshots='+json.dumps({k:json.loads(read(k+'.json')) for k in ['offer','B17','B18','altB17','altB18']})+';\n'
 for name in ['rule','records','guide','files','app']:

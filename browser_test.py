@@ -20,18 +20,16 @@ with sync_playwright() as p:
     t.locator('#connected').wait_for()
     t.click('#advanced')
     assert not t.is_visible('#connected')
-    assert t.inner_text('.dial time').count(':') == 1
+    assert t.locator('#lang').count()==0
     for width in [320,360,390,768,1024,1440]:
         t.set_viewport_size({"width":width,"height":844})
-        for lang in ["en","ml"]:
-            assert t.evaluate("document.documentElement.scrollWidth<=innerWidth"),(width,lang)
-            assert t.evaluate("document.querySelector('#top img').naturalWidth>0")
-            t.click("#lang")
+        assert t.evaluate("document.documentElement.scrollWidth<=innerWidth"),width
+        assert t.evaluate("document.querySelector('#sculpture img').naturalWidth>0")
     t.set_viewport_size({"width":390,"height":844})
     t.click("#example")
     assert t.input_value("[name=caseId]")=="RC01"
     t.click("#private")
-    t.fill('#quick input' ,'ഉഷ്ണതരംഗം')
+    t.fill('#quick input' ,'heat warning')
     assert 'warning' in t.inner_text('#quick [role=status]')
     t.fill('#quick input','Why was RC07 inconclusive?')
     assert 'hazards' in t.inner_text('#quick [role=status]')
@@ -48,9 +46,7 @@ with sync_playwright() as p:
         assert len(calls)==answers.count('y'),calls
         print(case,answers,expected,calls)
     t.fill("#result textarea","Please review RC6.")
-    t.click("#lang")
     assert t.input_value("#result textarea")=="Please review RC6."
-    t.click("#lang")
     with t.expect_popup() as win:
         t.locator('#result a').last.click()
     u=win.value
@@ -62,10 +58,7 @@ with sync_playwright() as p:
     u.click('#review form button')
     u.locator('#review a').wait_for()
     u.close()
-    t.click('#lang')
-    assert t.locator('html').get_attribute('lang')=='ml'
     assert t.evaluate("document.documentElement.scrollWidth<=innerWidth")
-    t.click('#lang')
     t.click('#private')
     calls.clear()
     for k,v in dict(offer='local',version='1',zone='Example',day='2026-05-15',start='12:00',end='16:00',orders='6',minutes='210',posted='0',min='6',threshold='210',amount='90.50',source='local-record').items():
@@ -80,7 +73,7 @@ with sync_playwright() as p:
     assert not t.input_value('[name=offer]')
     assert not calls,calls
     assert not errors,errors
-    print('Review, language, mobile layout, private mode and clear passed')
+    print('Review, mobile layout, private mode and clear passed')
     for port,source in [(8701,'RC6-v3'),(8702,'B17'),(8703,'B17')]:
         answer=t.evaluate("""async port=>{
           const {registerRemoteActions}=await import('./runtime/action-transport.js')

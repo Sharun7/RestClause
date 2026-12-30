@@ -1,4 +1,4 @@
-RestClause 6 | Windows and Android
+RestClause 7 | Windows and Android
 Use Node.js 22+. From this folder run npm start or double-click Start-RestClause.cmd.
 Open http://127.0.0.1:8700/ after all four sites start. Stop with Ctrl+C.
 For offline mode open RestClause-Offline.html.

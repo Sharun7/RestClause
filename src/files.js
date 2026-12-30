@@ -32,7 +32,7 @@ export function mountFiles(tr, html, load) {
   const area = by("files");
   const txt = tr(
     "Open a case or review a question",
-    "രേഖ തുറക്കുക അല്ലെങ്കിൽ മറുപടി നൽകുക",
+    null,
   );
   area.innerHTML =
     "<details><summary>" +
@@ -40,20 +40,20 @@ export function mountFiles(tr, html, load) {
     "</summary><p>" +
     tr(
       "RestClause files only, up to 128 KB. Opening a case replaces this form. Only import records from people you trust.",
-      "128 KB വരെയുള്ള RestClause ഫയലുകൾ മാത്രം. കേസ് തുറന്നാൽ ഫോം മാറും. വിശ്വസിക്കുന്ന രേഖകൾ മാത്രം ഉപയോഗിക്കുക.",
+      null,
     ) +
     "</p><label>" +
-    tr("Open private case", "സ്വകാര്യ രേഖ") +
+    "Open private case" +
     '<input type="file" accept=".json" id="caseInput"></label><a download href="example.case.json">' +
-    tr("Get fictional file example", "സാങ്കൽപ്പിക രേഖ ഡൗൺലോഡ് ചെയ്യുക") +
+    "Get fictional file example" +
     "</a><hr><label>" +
-    tr("Reviewer · Open a question", "പരിശോധകൻ · ചോദ്യം തുറക്കുക") +
+    "Reviewer · Open a question" +
     '<input type="file" accept=".json" id="questionInput"></label><div id="reviewer"></div><p id="loadError" role="alert"></p></details>';
   const fail = () => {
     by("reviewer").replaceChildren();
     by("loadError").textContent = tr(
       "Could not open this file. Check the file type, size, references and field values.",
-      "രേഖയുടെ തരവും വിവരങ്ങളും പരിശോധിക്കുക.",
+      null,
     );
   };
   read("caseInput", (data) => load(parseCase(data)), fail);
@@ -66,16 +66,16 @@ export function mountFiles(tr, html, load) {
       box.innerHTML =
         '<div class="tip">' +
         (q.sample
-          ? tr("Fictional sample", "സാങ്കൽപ്പികം")
-          : tr("Unverified question", "സ്ഥിരീകരിക്കാത്ത ചോദ്യം")) +
+          ? "Fictional sample"
+          : "Unverified question") +
         " · " +
         html(q.id) +
         "</div><pre>" +
         html(q.message) +
         "</pre><label>" +
-        tr("Your reply", "മറുപടി") +
+        "Your reply" +
         '<textarea id="answer" maxlength="2000" rows="5"></textarea></label><button type="button" id="saveReply">' +
-        tr("Save reply file", "മറുപടി സേവ് ചെയ്യുക") +
+        "Save reply file" +
         "</button>";
       by("saveReply").onclick = () => {
         const message = by("answer").value.trim();
@@ -99,32 +99,32 @@ export function handoff(result, tr, html, money) {
   const fail = () => {
     by("fileStatus").textContent = tr(
       "Check the file, case ID and shift details. No new result was accepted.",
-      "രേഖയും ഐഡിയും ഷിഫ്റ്റും പരിശോധിക്കുക.",
+      null,
     );
   };
   area.innerHTML =
     "<details><summary>" +
-    tr("Save & follow up", "സേവ് ചെയ്യുക · തുടർനടപടി") +
+    "Save & follow up" +
     "</summary><p>" +
     tr(
       "Private copy includes the records and your draft. Keep it on your device. Files are unencrypted.",
-      "സ്വകാര്യ ഫയലിൽ രേഖകളും ചോദ്യവും ഉണ്ടാകും. എൻക്രിപ്ഷൻ ഇല്ല. സുരക്ഷിതമായി സൂക്ഷിക്കുക.",
+      null,
     ) +
     '</p><button type="button" class="sub" id="backup">' +
-    tr("Save private case", "സ്വകാര്യ പകർപ്പ്") +
+    "Save private case" +
     "</button><p>" +
     tr(
       "Share only the question file with a reviewer. It contains the text above, a case ID and sample flag. Remove sensitive details first. Nothing is sent automatically.",
-      "ചോദ്യത്തിന്റെ ഫയൽ മാത്രം പങ്കിടുക. സ്വകാര്യ വിവരം നീക്കം ചെയ്യുക. സ്വയം അയയ്ക്കില്ല.",
+      null,
     ) +
     '</p><button id="sendFile" type="button">' +
-    tr("Download question", "ചോദ്യം ഡൗൺലോഡ് ചെയ്യുക") +
+    "Download question" +
     '</button><p class="token">' +
     html(result.id) +
     "</p><label>" +
-    tr("Load reply for this case", "മറുപടി തുറക്കുക") +
+    "Load reply for this case" +
     '<input type="file" accept=".json" id="replyInput"></label><div id="replyText"></div><label>' +
-    tr("Compare a revised shift file", "പുതുക്കിയ ഷിഫ്റ്റ് ഫയൽ") +
+    "Compare a revised shift file" +
     '<input type="file" accept=".json" id="updatedInput"></label><p id="recalculated"></p><p role="status" id="fileStatus"></p></details>';
   if (result.s.statement === "final") {
     const entry = document.createElement("div");
@@ -132,10 +132,10 @@ export function handoff(result, tr, html, money) {
       "<label>" +
       tr(
         "Or enter the new bonus for this same shift (₹)",
-        "അതേ ഷിഫ്റ്റിലെ പുതിയ ബോണസ് (₹)",
+        null,
       ) +
       '<input type="number" min="0" step=".01" id="newBonus"></label><button id="compare" class="sub" type="button">' +
-      tr("Compare", "താരതമ്യം ചെയ്യുക") +
+      "Compare" +
       "</button>";
     by("recalculated").before(entry);
     by("newBonus").oninput = () => {
@@ -151,16 +151,16 @@ export function handoff(result, tr, html, money) {
           posted: Math.round(Number(v) * 100),
         });
         by("recalculated").textContent =
-          tr("New difference · ", "പുതിയ വ്യത്യാസം · ") +
+          "New difference · " +
           (r.delta === undefined
-            ? tr("More evidence needed", "തെളിവ് വേണം")
+            ? "More evidence needed"
             : money(r.delta));
         by("fileStatus").textContent = "";
       } catch {
         by("recalculated").textContent = "";
         by("fileStatus").textContent = tr(
           "Enter a non-negative amount with up to two decimals.",
-          "ശരിയായ തുക നൽകുക.",
+          null,
         );
       }
     };
@@ -170,7 +170,7 @@ export function handoff(result, tr, html, money) {
       save("private", makeCase({ ...result, draft: question() }));
       by("fileStatus").textContent = tr(
         "Private file prepared. Keep it separate from the question.",
-        "സ്വകാര്യ പകർപ്പ് തയ്യാറാക്കി.",
+        null,
       );
     } catch {
       fail();
@@ -192,7 +192,7 @@ export function handoff(result, tr, html, money) {
       );
       by("fileStatus").textContent = tr(
         "Keep a private copy too, to open the reply later.",
-        "മറുപടി തുറക്കാൻ സ്വകാര്യ പകർപ്പ് സൂക്ഷിക്കുക.",
+        null,
       );
     } catch {
       fail();
@@ -205,7 +205,7 @@ export function handoff(result, tr, html, money) {
       requireThat(reply.sample === sample);
       by("fileStatus").textContent = "";
       by("replyText").textContent =
-        tr("Unverified reply · ", "സ്ഥിരീകരിക്കാത്ത മറുപടി · ") + reply.message;
+        "Unverified reply · " + reply.message;
     },
     () => {
       by("replyText").textContent = "";
@@ -219,9 +219,9 @@ export function handoff(result, tr, html, money) {
       const r = revised(result, data);
       by("fileStatus").textContent = "";
       by("recalculated").textContent =
-        tr("New difference · ", "പുതിയ വ്യത്യാസം · ") +
+        "New difference · " +
         (r.delta === undefined
-          ? tr("More evidence needed", "തെളിവ് വേണം")
+          ? "More evidence needed"
           : money(r.delta));
     },
     () => {

@@ -11,14 +11,13 @@ import android.text.*;
 import java.util.*;
 
 public class Main extends Activity {
- static final int INK=0xff102344, JADE=0xff125b78, PAPER=0xffeff4fb, MINT=0xffd8f1ff, GOLD=0xffffbf73, WHITE=Color.WHITE, MUTED=0xff496362;
+ static final int INK=0xff161719, JADE=0xff88471c, PAPER=0xfff5f3ee, MINT=0xffffe3c5, GOLD=0xffffbf73, WHITE=Color.WHITE, MUTED=0xff496362;
  LinearLayout page,root;
  int screen=0;
- boolean ml=false,demo=false;
+ boolean demo=false;
  String[] a=new String[22];
  Map<Integer,View> inputs=new LinkedHashMap<>();
  String draft,generated;
- String t(String en,String mal){return ml?mal:en;}
  int dp(int v){return Math.round(v*getResources().getDisplayMetrics().density);}
  String price(int p){return "₹"+java.math.BigDecimal.valueOf(p,2).stripTrailingZeros().toPlainString();}
  GradientDrawable shape(int c,int r){GradientDrawable g=new GradientDrawable();g.setColor(c);g.setCornerRadius(dp(r));return g;}
@@ -58,13 +57,11 @@ public class Main extends Activity {
    if(android.os.Build.VERSION.SDK_INT>=35)root.setOnApplyWindowInsetsListener((v,i)->{v.setPadding(0,i.getSystemWindowInsetTop(),0,i.getSystemWindowInsetBottom());return i;});
    LinearLayout head=box(root,true,PAPER,12);
    label(head,"  RestClause",21,INK,true);
-   Button lang=btn(head,t("മലയാളം","English"),MINT,JADE,()->{save();if(Objects.equals(draft,generated))draft=null;ml=!ml;render(screen);});
-   lang.setLayoutParams(new LinearLayout.LayoutParams(dp(105),-2));
    ScrollView scroll=new ScrollView(this);root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
    page=new LinearLayout(this);page.setOrientation(1);page.setPadding(dp(18),dp(6),dp(18),dp(24));scroll.addView(page);
    if(index==0)home();else if(index<4)form();else if(index==4)result();else if(index==5)examples();else help();
    LinearLayout nav=box(root,true,WHITE,9);
-   String[] labels={t("Check","ഷിഫ്റ്റ്"),t("Examples","മാതൃക"),t("Help","സഹായം")};
+   String[] labels={"Check","Examples","Help"};
    int[] targets={0,5,6};
    for(int j=0;j<3;j++){int dst=targets[j];boolean active=screen==dst||(screen<5&&j==0);
      btn(nav,labels[j],active?MINT:WHITE,active?JADE:MUTED,()->open(dst));}
@@ -76,30 +73,30 @@ public class Main extends Activity {
  }
  void home(){
    LinearLayout hero=box(page,false,INK,21);
-   label(hero,t("KERALA    /    OFFLINE","റൈഡർ സഹായി    /    ഓഫ്‌ലൈൻ"),12,GOLD,true);
-   label(hero,t("Did your break change your bonus?","ഇടവേള എടുത്തപ്പോൾ ബോണസ് മാറിയോ?"),ml?24:29,WHITE,true);
+   label(hero,"KERALA    /    OFFLINE",12,GOLD,true);
+   label(hero,"Did your break change your bonus?",29,WHITE,true);
    ImageView art=new ImageView(this);
-   art.setScaleType(ImageView.ScaleType.CENTER_CROP);
-   art.setImageResource(getResources().getIdentifier("kerala","drawable",getPackageName()));
+   art.setScaleType(ImageView.ScaleType.FIT_CENTER);
+   art.setImageResource(getResources().getIdentifier("token","drawable",getPackageName()));
    art.setBackground(shape(INK,14));art.setClipToOutline(true);
-   hero.addView(art,-1,dp(146));
+   hero.addView(art,-1,dp(176));
    hero.setElevation(dp(5));
    if(android.animation.ValueAnimator.areAnimatorsEnabled()){
      art.setAlpha(0f);art.setRotationX(9f);art.setTranslationY(dp(10));
      art.animate().alpha(1f).rotationX(0f).translationY(0).setDuration(540).start();
    }
-   btn(hero,t("Check my shift   →","പരിശോധിക്കാം   →"),GOLD,INK,()->{if(demo){a=new String[22];draft=null;demo=false;}render(1);});
-   gap();label(page,t("Try a sample","ഉദാഹരണം"),18,INK,true);
+   btn(hero,"Check my shift   →",GOLD,INK,()->{if(demo){a=new String[22];draft=null;demo=false;}render(1);});
+   gap();label(page,"Try a sample",18,INK,true);
    LinearLayout card=box(page,false,WHITE,16);
-   label(card,t("Palakkad   ·   Fictional shift","പാലക്കാട്   ·   സാങ്കൽപ്പികം"),15,JADE,true);
-   label(card,t("6 deliveries   /   195 min   /   ₹0","6 ഡെലിവറി   /   195 മിനിറ്റ്   /   ₹0"),18,INK,true);
-   btn(card,t("See the calculation","കണക്ക് കാണുക"),MINT,JADE,()->sample(0));
-   gap();info(t("Your shift stays in memory. Only share a question after checking its contents.","വിവരങ്ങൾ മെമ്മറിയിൽ മാത്രം. പരിശോധിച്ച ശേഷം മാത്രം പങ്കിടുക."));
-   if(a[0]!=null)btn(page,t("Clear session","മായ്ക്കുക"),WHITE,JADE,this::clear);
+   label(card,"Palakkad   ·   Fictional shift",15,JADE,true);
+   label(card,"6 deliveries   /   195 min   /   ₹0",18,INK,true);
+   btn(card,"See the calculation",MINT,JADE,()->sample(0));
+   gap();info("Your shift stays in memory. Only share a question after checking its contents.");
+   if(a[0]!=null)btn(page,"Clear session",WHITE,JADE,this::clear);
  }
 
- void field(int k,String en,String mal,String hint,int type){
-   TextView l=label(page,t(en,mal),14,INK,true);
+ void field(int k,String en,String hint,int type){
+   TextView l=label(page,en,14,INK,true);
    EditText e=new EditText(this);e.setId(View.generateViewId());l.setLabelFor(e.getId());
    e.setSingleLine(k!=22);e.setInputType(type|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);e.setHint(hint);e.setText(k==22?draft:a[k]);
    if(k==22){e.setSingleLine(false);e.setMinLines(4);}
@@ -121,33 +118,33 @@ public class Main extends Activity {
      LinearLayout.LayoutParams bar=new LinearLayout.LayoutParams(0,dp(5),1);
      bar.setMargins(0,0,dp(5),dp(10));progress.addView(segment,bar);
    }
-   label(page,t("STEP ","ഘട്ടം ")+screen+" / 3    ·    IST",13,JADE,true);
+   label(page,"STEP "+screen+" / 3    ·    IST",13,JADE,true);
    if(screen==1){
-    title(t("Your shift","ഷിഫ്റ്റ്"));info(t("One date in India. Use 24-hour times.","ഒരു ദിവസം മാത്രം. 24 മണിക്കൂർ സമയം."));
-    field(0,"Offer ID","ഓഫർ ഐഡി","",1);field(1,"Version","പതിപ്പ്","",2);field(2,"District","ജില്ല","",1);field(3,"Date","തീയതി","YYYY-MM-DD",1);
-    field(4,"Start","തുടക്കം","HH:MM",1);field(5,"End","അവസാനം","HH:MM",1);field(6,"Eligible deliveries","ഡെലിവറി","",2);field(7,"Online minutes","മിനിറ്റ്","",2);
-    choice(8,t("Statement","സ്റ്റേറ്റ്മെന്റ്"),new String[]{t("Choose","തിരഞ്ഞെടുക്കുക"),t("Pending","വന്നിട്ടില്ല"),t("Final","അന്തിമം")});
-    field(9,"Bonus line (₹)","രേഖയിലെ ബോണസ് (₹)","",8194);
+    title("Your shift");info("One date in India. Use 24-hour times.");
+    field(0,"Offer ID","",1);field(1,"Version","",2);field(2,"District","",1);field(3,"Date","YYYY-MM-DD",1);
+    field(4,"Start","HH:MM",1);field(5,"End","HH:MM",1);field(6,"Eligible deliveries","",2);field(7,"Online minutes","",2);
+    choice(8,"Statement",new String[]{"Choose","Pending","Final"});
+    field(9,"Bonus line (₹)","",8194);
    }else if(screen==2){
-    title(t("Accepted offer","ഓഫർ"));info(t("Only for one fixed bonus with no other conditions. Leave missing terms blank.","മറ്റു വ്യവസ്ഥകളില്ലാത്ത സ്ഥിര ബോണസിന് മാത്രം."));
-    field(10,"Required deliveries","ആവശ്യമായ ഡെലിവറി","",2);field(11,"Required minutes","ആവശ്യമായ മിനിറ്റ്","",2);field(12,"Bonus (₹)","ബോണസ് (₹)","",8194);field(13,"Offer record reference","രേഖ നമ്പർ","",1);
-    choice(14,t("Time rule","സമയ വ്യവസ്ഥ"),new String[]{t("Unknown / other","അറിയില്ല"),t("No waiver","ഇളവില്ല"),t("Orange/red at start waives minutes","ഓറഞ്ച് / റെഡ് സമയ ഇളവ്")});
+    title("Accepted offer");info("Only for one fixed bonus with no other conditions. Leave missing terms blank.");
+    field(10,"Required deliveries","",2);field(11,"Required minutes","",2);field(12,"Bonus (₹)","",8194);field(13,"Offer record reference","",1);
+    choice(14,"Time rule",new String[]{"Unknown / other","No waiver","Orange/red at start waives minutes"});
    }else{
-    title(t("Heat evidence","മുന്നറിയിപ്പ്"));info(t("Use only a current heatwave record for the exact district. A daily colour is insufficient.","അതേ ജില്ലയിലെ ഉഷ്ണതരംഗ രേഖ മാത്രം. നിറം മാത്രം പോരാ."));
-    field(15,"Bulletin ID","രേഖ നമ്പർ","",1);field(16,"District","ജില്ല","",1);field(17,"Issue date","തീയതി","YYYY-MM-DD",1);
-    field(18,"Issued","പ്രസിദ്ധീകരണം","HH:MM",1);field(19,"Valid from","തുടക്കം","HH:MM",1);field(20,"Valid until","അവസാനം","HH:MM",1);
-    choice(21,t("Heatwave severity","തീവ്രത"),new String[]{t("Unknown / mixed","അവ്യക്തം"),t("Yellow","മഞ്ഞ"),t("Orange","ഓറഞ്ച്"),t("Red","ചുവപ്പ്"),t("Explicit negative","ഇല്ലെന്ന് രേഖയുണ്ട്")});
+    title("Heat evidence");info("Use only a current heatwave record for the exact district. A daily colour is insufficient.");
+    field(15,"Bulletin ID","",1);field(16,"District","",1);field(17,"Issue date","YYYY-MM-DD",1);
+    field(18,"Issued","HH:MM",1);field(19,"Valid from","HH:MM",1);field(20,"Valid until","HH:MM",1);
+    choice(21,"Heatwave severity",new String[]{"Unknown / mixed","Yellow","Orange","Red","Explicit negative"});
    }
-   btn(page,screen==3?t("Calculate","കണക്കാക്കുക"):t("Continue →","തുടരുക →"),JADE,WHITE,()->{
+   btn(page,screen==3?"Calculate":"Continue →",JADE,WHITE,()->{
     save();draft=null;Rule r=new Rule(a);
-    if(screen==1&&r.reason.equals("input")){Toast.makeText(this,t("Check the date, times, orders and final line.","തീയതി, സമയം, ഓർഡർ, തുക പരിശോധിക്കുക."),Toast.LENGTH_LONG).show();return;}
+    if(screen==1&&r.reason.equals("input")){Toast.makeText(this,"Check the date, times, orders and final line.",Toast.LENGTH_LONG).show();return;}
     render(screen==1&&!r.reason.equals("pending")?2:screen==2&&r.reason.equals("bulletin")?3:4);
    });
-   btn(page,t("Back","പിന്നിലേക്ക്"),WHITE,JADE,()->open(screen-1));
+   btn(page,"Back",WHITE,JADE,()->open(screen-1));
  }
  void sample(int n){
    if(!demo&&a[0]!=null){
-     new AlertDialog.Builder(this).setMessage(t("Replace this shift with a fictional example?", "ഈ ഷിഫ്റ്റിന് പകരം മാതൃക തുറക്കണോ?"))
+     new AlertDialog.Builder(this).setMessage("Replace this shift with a fictional example?")
        .setNegativeButton(android.R.string.cancel,null)
        .setPositiveButton(android.R.string.ok,(dlg,which)->loadSample(n)).show();
    } else loadSample(n);
@@ -157,50 +154,50 @@ public class Main extends Activity {
    demo=true;draft=null;render(4);
  }
  void examples(){
-   title(t("Palakkad examples","പാലക്കാട് മാതൃകകൾ"));info(t("Fictional offer RC6 v3 · 15 May 2026. Opening an example replaces your shift.","സാങ്കൽപ്പിക ഓഫർ. ഉദാഹരണം തുറന്നാൽ ഷിഫ്റ്റ് മാറും."));
-   String[] list={t("RC01   Heat break","RC01   ഇടവേള"),t("RC02   Five orders","RC02   അഞ്ച് ഓർഡർ"),t("RC07   Mixed warning","RC07   അവ്യക്തം"),t("RC04   Revised bonus","RC04   പുതുക്കിയ തുക")};
+   title("Palakkad examples");info("Fictional offer RC6 v3 · 15 May 2026. Opening an example replaces your shift.");
+   String[] list={"RC01   Heat break","RC02   Five orders","RC07   Mixed warning","RC04   Revised bonus"};
    for(int i=0;i<4;i++){int j=i;btn(page,list[i],WHITE,JADE,()->sample(j));}
  }
  void result(){
    Rule r=new Rule(a);String why=r.reason;
-   label(page,demo?t("FICTIONAL EXAMPLE","സാങ്കൽപ്പികം"):t("PRIVATE ESTIMATE","ഏകദേശ കണക്ക്"),13,JADE,true);
-   title(r.known?r.delta==0?t("Amounts match","തുക തുല്യമാണ്"):t("Review this difference","വ്യത്യാസം പരിശോധിക്കുക"):why.equals("pending")?t("Statement pending","സ്റ്റേറ്റ്മെന്റ് വന്നിട്ടില്ല"):t("More evidence needed","രേഖ വേണം"));
+   label(page,demo?"FICTIONAL EXAMPLE":"PRIVATE ESTIMATE",13,JADE,true);
+   title(r.known?r.delta==0?"Amounts match":"Review this difference":why.equals("pending")?"Statement pending":"More evidence needed");
    String explanation;
    switch(why){
-    case "heat":explanation=t("The heat exception waives minutes only.","സമയത്തിന് മാത്രം ഇളവ്.");break;
-    case "orders":explanation=t("Delivery target missed. No alert needed.","ഓർഡർ തികഞ്ഞില്ല. മുന്നറിയിപ്പ് ആവശ്യമില്ല.");break;
-    case "normal":explanation=t("Both targets met.","രണ്ട് ലക്ഷ്യങ്ങളും നേടി.");break;
-    case "none":case "below":explanation=t("Time test missed. No applicable waiver.","സമയം തികഞ്ഞില്ല. ഇളവ് ബാധകമല്ല.");break;
-    case "bulletin":explanation=t("Check the heatwave level, district and validity at slot start.","ജില്ല, തീവ്രത, മുന്നറിയിപ്പ് സമയം പരിശോധിക്കുക.");break;
-    case "pending":explanation=t("Wait for the final statement.","അന്തിമ രേഖ കാത്തിരിക്കുക.");break;
-    default:explanation=t("Request the exact historical offer terms.","അന്നത്തെ ഓഫർ വ്യവസ്ഥ ചോദിക്കുക.");
+    case "heat":explanation="The heat exception waives minutes only.";break;
+    case "orders":explanation="Delivery target missed. No alert needed.";break;
+    case "normal":explanation="Both targets met.";break;
+    case "none":case "below":explanation="Time test missed. No applicable waiver.";break;
+    case "bulletin":explanation="Check the heatwave level, district and validity at slot start.";break;
+    case "pending":explanation="Wait for the final statement.";break;
+    default:explanation="Request the exact historical offer terms.";
    }
    info(explanation);gap();LinearLayout card=box(page,false,INK,18);
    label(card,a[0]+" v"+a[1]+"  ·  "+a[2]+"  ·  "+a[3],14,MINT,true);
-   label(card,a[6]+t(" deliveries   ·   "," ഡെലിവറി   ·   ")+a[7]+t(" min"," മിനിറ്റ്"),16,WHITE,false);
+   label(card,a[6]+" deliveries   ·   "+a[7]+" min",16,WHITE,false);
    if(r.known){
-    label(card,t("Ordinary   ","സാധാരണ   ")+price(r.normal)+t("    Adjusted   ","    ഇളവോടെ   ")+price(r.expected),15,WHITE,false);
-    label(card,t("Posted   ","ലഭിച്ചത്   ")+price(r.paid),15,WHITE,false);
-    if(r.delta<0)label(card,t("Extra credit. Ask for clarification only.","അധിക തുക. വിശദീകരണം മാത്രം ചോദിക്കുക."),15,WHITE,true);
-    label(card,t("Difference  ","വ്യത്യാസം  ")+(r.delta>0?"+":"")+price(r.delta),22,GOLD,true);
+    label(card,"Ordinary   "+price(r.normal)+"    Adjusted   "+price(r.expected),15,WHITE,false);
+    label(card,"Posted   "+price(r.paid),15,WHITE,false);
+    if(r.delta<0)label(card,"Extra credit. Ask for clarification only.",15,WHITE,true);
+    label(card,"Difference  "+(r.delta>0?"+":"")+price(r.delta),22,GOLD,true);
    }
    if(a[13]!=null)label(card,a[13]+(why.equals("heat")||why.equals("below")?"   ·   "+a[15]:""),13,MINT,false);
-   info(t("For review only. No payment confirmed.","പരിശോധനയ്ക്ക് മാത്രം. പണം ഉറപ്പാക്കിയിട്ടില്ല."));
+   info("For review only. No payment confirmed.");
    if(!why.equals("pending")){
-    String detail=why.equals("heat")?t("Did the heatwave exception apply to my online time?","ഓൺലൈൻ സമയത്തിന് ഉഷ്ണതരംഗ ഇളവ് ബാധകമായിരുന്നോ?"):explanation;
-    if(r.known)detail=a[6]+t(" deliveries, "," ഡെലിവറി, ")+a[7]+t(" minutes online, bonus "," മിനിറ്റ് ഓൺലൈൻ, ബോണസ് ")+price(r.paid)+". "+detail;
-    if(draft==null)draft=generated=(demo?t("Fictional example. ","ഉദാഹരണം. "):"")+a[0]+" v"+a[1]+" · "+a[3]+t(" — Which conditions determined the bonus? "," — ബോണസ് തീരുമാനിച്ച വ്യവസ്ഥകൾ ഏതൊക്കെ? ")+detail;
-    field(22,"Edit before sharing","പങ്കിടും മുമ്പ് തിരുത്തുക","",1);
-    btn(page,t("Share question","ചോദ്യം പങ്കിടുക"),JADE,WHITE,()->{save();if(!draft.isEmpty())startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,draft),"RestClause"));});
+    String detail=why.equals("heat")?"Did the heatwave exception apply to my online time?":explanation;
+    if(r.known)detail=a[6]+" deliveries, "+a[7]+" minutes online, bonus "+price(r.paid)+". "+detail;
+    if(draft==null)draft=generated=(demo?"Fictional example. ":"")+a[0]+" v"+a[1]+" · "+a[3]+" — Which conditions determined the bonus? "+detail;
+    field(22,"Edit before sharing","",1);
+    btn(page,"Share question",JADE,WHITE,()->{save();if(!draft.isEmpty())startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,draft),"RestClause"));});
    }
-   btn(page,t("Edit shift","തിരുത്തുക"),WHITE,JADE,()->open(1));btn(page,t("Clear","മായ്ക്കുക"),WHITE,JADE,this::clear);
+   btn(page,"Edit shift",WHITE,JADE,()->open(1));btn(page,"Clear",WHITE,JADE,this::clear);
  }
  void help(){
-   title(t("Before you check","ആദ്യം വായിക്കുക"));
-   info(t("Use a completed shift, the accepted version of your offer, and its exact bonus line. Never enter customer details.","ഷിഫ്റ്റും അന്നത്തെ ഓഫറും അതിന്റെ ബോണസും നൽകുക. ഉപഭോക്തൃ വിവരം നൽകരുത്."));
-   gap();info(t("The supported exception requires an orange or red heatwave at slot opening. Never delay rest for this app.","ഷിഫ്റ്റ് തുടങ്ങുമ്പോൾ ഓറഞ്ച് അല്ലെങ്കിൽ റെഡ് ഉഷ്ണതരംഗ മുന്നറിയിപ്പുള്ള ഇളവ് മാത്രം. വിശ്രമിക്കാൻ കാത്തിരിക്കരുത്."));
-   gap();info(t("Offline. No network permission. Check the question before choosing a sharing app. Use the desktop edition for agent chat and case files.","ഓഫ്‌ലൈൻ. പങ്കിടും മുമ്പ് ചോദ്യം പരിശോധിക്കുക. AI ചാറ്റിനും ഫയലുകൾക്കും വെബ് പതിപ്പ് ഉപയോഗിക്കുക."));
-   btn(page,t("Clear session","മായ്ക്കുക"),JADE,WHITE,this::clear);
+   title("Before you check");
+   info("Use a completed shift, the accepted version of your offer, and its exact bonus line. Never enter customer details.");
+   gap();info("The supported exception requires an orange or red heatwave at slot opening. Never delay rest for this app.");
+   gap();info("Offline. No network permission. Check the question before choosing a sharing app. Use the desktop edition for agent chat and case files.");
+   btn(page,"Clear session",JADE,WHITE,this::clear);
  }
  @Override public void onBackPressed(){if(screen==0)super.onBackPressed();else open(screen>1&&screen<4?screen-1:0);}
 }

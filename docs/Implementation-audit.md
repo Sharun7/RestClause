@@ -7,7 +7,7 @@ The web build runs on four public HTTPS origins and four local development ports
 |Page|Application or remaining step|
 |---|---|
 |1|RestClause focuses on one shift, an accepted incentive and the effect of a break.|
-|2|English and Malayalam entry, examples, result and editable question.|
+|2|English entry, examples, result and editable question.|
 |3|RC01 gives +₹120 for six orders, 195 minutes and ₹0 posted. RC02 with five orders skips the warning. RC07 asks for evidence.|
 |4|Research motivates the question. Private entries and fictional records remain distinct. Local prevalence is unmeasured.|
 |5|One post-shift comparison avoids continuous surveillance. Historical offer availability is an open pilot question.|
@@ -31,7 +31,7 @@ The web build runs on four public HTTPS origins and four local development ports
 
 |ID|What to inspect|Files and limits|
 |---|---|---|
-|01|Rider assistant and one-shift form|src/guide.js and src/app.js provide bilingual retrieval and private inputs. src/draft-worker.js runs SmolLM2 for keyless English question drafts. Use public samples only in the optional model chat.|
+|01|Rider assistant and one-shift form|src/guide.js and src/app.js provide English retrieval and private inputs. src/draft-worker.js runs SmolLM2 for keyless English question drafts. Use public samples only in the optional model chat.|
 |02|Evidence planner|build.mjs defines the agent network. Application logic asks for the offer before deciding on weather. Live model delegation still needs a provider.|
 |03|Shift record|src/records.js, src/files.js and shift.schema.json. Test unknown versus explicit zero and clear. Downloaded files remain on disk.|
 |04|Consent|src/app.js and src/site-actions.js limit destinations and public queries. Deny each lookup separately. A failed read can be retried after new consent.|
@@ -56,7 +56,7 @@ The web build runs on four public HTTPS origins and four local development ports
 
 The Windows build uses the bundled Cognizant runtime and four separately served origins. The audit covers synthetic data only. Recordings and screenshots are kept separate from the application. The original PDF is the project brief.
 
-- Node.js 26 and Chrome. The evaluator passed 36 named cases and 10,604 combinations. Chrome exercised consent, direct reads and three real browser action bridges, changed sources, unavailable partners, untrusted fields, lost review receipt, a revised line, local file exchange and offline HTML. Layout checks cover horizontal overflow and loaded artwork at 320, 360, 390, 768, 1024 and 1440 CSS pixels in both languages.
+- Node.js 26 and Chrome. The evaluator passed 36 named cases and 10,604 combinations. Chrome exercised consent, direct reads and three real browser action bridges, changed sources, unavailable partners, untrusted fields, lost review receipt, a revised line, local file exchange and offline HTML. Layout checks cover horizontal overflow and loaded artwork at 320, 360, 390, 768, 1024 and 1440 CSS pixels in English.
 - Cognizant checker revision a5efcf59148eebb7f37a97874532f9f6d03637df. Prior local scripted checks passed on 8700–8703. The latest hosted checks are documented separately. Screenshot capture was disabled in the temporary checker. HTTP on loopback produces the expected HTTPS warning. Scripted inference skips a real provider, and partner checks require separate integration testing.
 - Android. Java rule tests passed 10,604 combinations and four additional edge tests. SDK 35 build and v2/v3 test signing verified. The APK runs offline. It has no network agent, live publisher integration or case-file exchange. No physical handset testing.
 - All four public sites passed the developer Stage 1 checks. The optional OpenRouter check needs a key. See the [separate local-model test on the public URLs](public/README.md). An opt-in rider study is still needed.
