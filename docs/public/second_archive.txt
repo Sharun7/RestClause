@@ -68,11 +68,11 @@ PASS    F1 files.secrets: No API key in the public files (§4)
 PASS    R1 runtime.reference: How the reference runtime would run the network (not a spec rule)
           The reference runtime loads it and starts at the front agent.
 
-Page check: https://restclause-alternate.aglowcoconut10.chatgpt.site/ (Chrome/159.0.8154.113, data-agent-check marks)
+Page check: https://restclause-alternate.aglowcoconut10.chatgpt.site/ (Chrome/159.0.8154.113, the reference layout)
 PASS    P1 page.runs: The page runs its published network on a model (§3, §6)
           The page made 4 model requests for openrouter.ai with the instructions of alternate_reader, and it ran the tool the check asked for. The check's script stood in for the model.
-          INFO: The check drove the page with the page's data-agent-check marks.
-          INFO: The check typed its key in the field marked data-agent-check="key", as a visitor would.
+          INFO: The check drove the page with the reference runtime's layout.
+          INFO: The check typed its key in the AI model settings, as a visitor would.
 INFO    P2 page.model: A real model accepts the page's request (§3, §6)
           The check skipped the real model request, since CONFORMANCE_OPENROUTER_API_KEY is not set, so it didn't confirm that OpenRouter accepts the page's requests.
 PASS    P3 page.grounded: The agents call a grounded capability (§6)

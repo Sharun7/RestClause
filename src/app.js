@@ -116,9 +116,9 @@ function render() {
   document.documentElement.lang = ml ? "ml" : "en";
   $("#lang").textContent = ml ? "English" : "മലയാളം";
   $("#ask").textContent = tr("Help & AI", "സഹായം");
-  if ($("#advanced")) $("#advanced").textContent=tr("Connected agents · Optional","നെറ്റ്‌വർക്ക് ഏജന്റുകൾ · ഐച്ഛികം");
+  if ($("#advanced")) $("#advanced").textContent=tr("Advanced chat · Optional","കൂടുതൽ ചാറ്റ് സൗകര്യങ്ങൾ");
   $("#notice").textContent = tr(
-    "Use the guide above without a key. For advanced agent chat, connect a provider here. Only use fictional examples. Your provider receives chat messages.",
+    "Only this optional chat needs a model provider. It receives your messages and may charge for usage. Use sample cases only. The guide and bonus check are free.",
     "സാമ്പിളുകൾക്കുള്ള AI ചാറ്റ്. സെറ്റിങ്ങിൽ മോഡൽ ബന്ധിപ്പിക്കുക. ചാറ്റ് സേവനദാതാവിന് പോകും. സ്വകാര്യ വിവരങ്ങൾ ഫോമിൽ മാത്രം നൽകുക.",
   );
   const glyph = (path) => '<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>';
@@ -135,11 +135,16 @@ function render() {
     <div><small>${glyph(icons[2])} ${tr("Rider desk · Kerala", "റൈഡർ ഡെസ്ക് · കേരളം")}</small>
     <h1>${tr("Check your <em>shift bonus.</em>", "ഷിഫ്റ്റ് ബോണസ് പരിശോധിക്കാം.")}</h1>
     <p>${tr("Took a break in the heat? See if your offer’s time exception could change your delivery bonus.", "ചൂടിൽ വിശ്രമമെടുത്തോ? ഓഫറിലെ സമയ ഇളവ് ബോണസിനെ എങ്ങനെ ബാധിക്കുമെന്ന് നോക്കാം.")}</p>
-    <button type="button" id="example">${tr("Explore a sample shift","മാതൃക നോക്കാം")} &nbsp; →</button></div>`;
+    <section class="heroActions"><a href="#workspace" id="start">${tr("Check my shift","ഷിഫ്റ്റ് പരിശോധിക്കാം")} ↘</a><button type="button" id="example">${tr("Explore a sample shift","മാതൃക നോക്കാം")} &nbsp; →</button></section></div>`;
   if (cfg.i) {
 
-    return publisher();
+    publisher();
   }
+  drawDial();
+  if(cfg.i)return;
+  $("#start").onclick = (ev) => {
+    if(demo){$("#private").click();if(demo)ev.preventDefault()}
+  };
   $("#example").onclick = () => {
     if (!demo && (result || Object.values(values).some(Boolean))) {
       if (!confirm(tr("Clear this shift and open the fictional sample?", "ഈ ഷിഫ്റ്റ് മായ്ച്ച് മാതൃക തുറക്കണോ?"))) return;
@@ -497,6 +502,13 @@ function local() {
   return { s, t, b, r: evaluate(s, t, b), links: [] };
 }
 function consent(url, title) {
+  const target=new URL(url);
+  const names={offer:["Offer","ഓഫർ"], version:["Version","പതിപ്പ്"],zone:["District","ജില്ല"],day:["Date","തീയതി"],start:["Start","തുടക്കം"],end:["End","അവസാനം"],at:["Time","സമയം"],hazard:["Warning","മുന്നറിയിപ്പ്"]};
+  const fields=Array.from(target.searchParams,([key,val])=>{
+    const value=["start","end","at"].includes(key) ? String(Math.floor(+val/60)).padStart(2,"0")+":"+String(+val%60).padStart(2,"0")+" IST" :
+      val==="heatwave" ? tr("Heatwave","ഉഷ്ണതരംഗം") : val;
+    return '<div><dt>'+html(names[key]?tr(...names[key]):key)+'</dt><dd>'+html(value)+'</dd></div>';
+  }).join("");
   $("#consent").innerHTML =
     "<h2>" +
     title +
@@ -505,7 +517,7 @@ function consent(url, title) {
       "Only the sample lookup fields below will be sent. Your order count and pay stay here. The publisher can see your IP address.",
       "താഴെയുള്ള മാതൃകാ വിവരങ്ങൾ മാത്രം അയയ്ക്കും. ഓർഡർ എണ്ണവും വേതനവും ഇവിടെ തുടരും. സൈറ്റിന് IP കാണാം.",
     ) +
-    "</p><details open><summary>"+tr("Exact request","അയയ്ക്കുന്ന വിവരങ്ങൾ")+"</summary><pre>GET " +
+    '</p><strong>'+html(target.host)+'</strong><dl class="sharing">'+fields+'</dl><details><summary>'+tr("Technical details","സാങ്കേതിക വിവരങ്ങൾ")+"</summary><pre>GET " +
     html(url) +
     '</pre></details><div class="actions"><button value="yes">' +
     tr("Allow once", "അനുവദിക്കുക") +
@@ -777,7 +789,53 @@ if (location.hash === "#RC04") {
   demo = true;
   values.caseId = "RC04";
 }
+// The dial shows wall time in Kerala. Calculations use only the shift records.
+function drawDial() {
+  const hero = $("#top");
+  const dial = document.createElement("figure");
+  dial.className = "dial";
+  dial.setAttribute("aria-hidden", "true");
+  const ticks = Array.from({length:60}, (_,i) =>
+    '<path transform="rotate('+i*6+' 120 120)" d="M120 15v'+(i%5?5:12)+'" stroke-width="'+(i%5?1:3)+'" opacity="'+(i%5?.56:1)+'"/>'
+  ).join("");
+  dial.innerHTML = '<svg viewBox="0 0 240 240" fill="none" stroke="currentColor" stroke-linecap="round">'+
+    '<circle cx="120" cy="120" r="113" stroke-opacity=".52"/>'+ticks+
+    '<g fill="currentColor" stroke="none" text-anchor="middle" font-size="11" letter-spacing="2"><text x="120" y="45">12</text><text x="199" y="124">3</text><text x="41" y="124">9</text></g>'+
+    '<path class="hour" d="M120 120V74" stroke-width="8"/><path class="minute" d="M120 120V51" stroke-width="5"/>'+
+    '<circle cx="120" cy="120" r="7" fill="#ffb564" stroke-width="2"/></svg>'+
+    '<figcaption><time></time><span>KERALA · IST</span></figcaption>';
+  hero.append(dial);
+  const clock = new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
+  function update(){
+    if (!dial.isConnected) return;
+    const value=clock.format(new Date()), [h,m]=value.split(":").map(Number);
+    dial.querySelector("time").textContent=value;
+    dial.querySelector(".hour").style.transform="rotate("+(h*30+m/2)+"deg)";
+    dial.querySelector(".minute").style.transform="rotate("+m*6+"deg)";
+    setTimeout(update,60020-Date.now()%60000);
+  }
+  update();
+  hero.onpointermove = e => {
+    if(e.pointerType!=="mouse" || !matchMedia("(prefers-reduced-motion:no-preference)").matches)return;
+    const r=hero.getBoundingClientRect();
+    hero.style.setProperty("--tilt",((e.clientX-r.left)/r.width-.5)*24+"deg");
+    hero.style.setProperty("--lift",(.5-(e.clientY-r.top)/r.height)*22+"deg");
+  };
+  hero.onpointerleave=()=>{hero.style.removeProperty("--tilt");hero.style.removeProperty("--lift")};
+}
+
 render();
+const launcher = $("#advanced"), panel = $("#connected");
+launcher.onclick = () => {
+  panel.hidden = !panel.hidden;
+  launcher.setAttribute("aria-expanded", String(!panel.hidden));
+  try { sessionStorage.setItem("restclause.chatOpen", String(!panel.hidden)); } catch {}
+  if(!panel.hidden) launcher.scrollIntoView({block:"start"});
+};
+try {
+  if(performance.getEntriesByType("navigation")[0]?.type === "reload" &&
+     sessionStorage.getItem("restclause.chatOpen")==="true") launcher.click();
+} catch {}
 try {
   const { boot } = await import("./runtime/index.js");
   await boot("#agent-app", {
@@ -797,14 +855,14 @@ function publisher() {
   const offers = cfg.i === 1,
     prefix = cfg.i === 3 ? "alt" : "";
   $("#top div").innerHTML =
-    "<small>BonusLens / Sample publisher</small><h1>" +
+    "<small>RestClause · " + tr("Sample records","മാതൃകാ രേഖകൾ") + "</small><h1>" +
     tr(
       offers ? "Offer book" : prefix ? "Second archive" : "Heat archive",
       offers ? "ഓഫറുകൾ" : prefix ? "മറ്റൊരു ആർക്കൈവ്" : "മുന്നറിയിപ്പുകൾ",
     ) +
     "</h1><p>" +
     tr(
-      "Public fictional records for integration testing.",
+      "Fictional records for the sample shift in Palakkad. No account needed.",
       "പരീക്ഷണത്തിനുള്ള സാങ്കൽപ്പിക രേഖകൾ.",
     ) +
     "</p>";
@@ -839,7 +897,7 @@ function publisher() {
         "RC01 ഉദാഹരണം മാത്രം. ഐഡിയും ഡെമോ കോഡും ലോക്കൽ സെർവറിൽ. പണമിടപാടില്ല.",
       ) :
       tr("This fictional review stays in this tab. No request will be filed.", "ഈ മാതൃക ഈ ടാബിൽ മാത്രം. അപേക്ഷ അയയ്ക്കില്ല.")) +
-      "</p><pre>RC01 · RC6 v3 · 6 orders · 195 min · ₹0 · B17</pre>";
+      '</p><p class="tip">RC01 · RC6 v3 · 6 '+tr("orders","ഓർഡർ")+' · 195 '+tr("min","മിനിറ്റ്")+' · ₹0 · B17</p>';
     if (!ticket) {
       box.innerHTML +=
         '<button id="file">' +
@@ -900,3 +958,4 @@ function publisher() {
   refresh();
   if (location.hash === "#review") box.scrollIntoView();
 }
+

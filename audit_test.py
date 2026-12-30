@@ -15,6 +15,8 @@ with sync_playwright() as pl:
   t.click('#run')
   assert not t.locator('#result .amount').count()
   t.click('dialog [value=yes]')
+  t.locator('dialog .sharing').get_by_text('Heatwave',exact=True).wait_for()
+  assert not t.is_visible('dialog pre') and 'Heatwave' in t.inner_text('dialog .sharing')
   assert 'orders=' not in t.inner_text('dialog pre') and 'posted=' not in t.inner_text('dialog pre')
   t.click('dialog [value=yes]')
  def await_result(name):
@@ -71,3 +73,4 @@ with sync_playwright() as pl:
  assert '+₹120' in t.inner_text('#result')
  b.close()
  print('Unresponsive partner, injection, previous evidence, review preview, mixed alert and offline passed')
+

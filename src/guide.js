@@ -121,7 +121,7 @@ export function mountGuide(tr) {
   const el = document.querySelector("#quick");
   el.replaceChildren();
   const heading = document.createElement("h2");
-  heading.textContent = tr("Ask BonusLens", "ബോണസ്‌ലെൻസിനോട് ചോദിക്കാം");
+  heading.textContent = tr("Ask RestClause", "RestClause സഹായം");
   const text = document.createElement("p");
   text.textContent = tr(
     "No key needed. Ask about a shift, try RC01, RC02, RC04 or RC07, or draft a question using on-device AI.",
@@ -175,3 +175,4 @@ export function mountGuide(tr) {
   el.append(heading, text, input, buttons, reply);
   addWriter(el,tr,input);
 }
+

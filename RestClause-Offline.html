@@ -4,8 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="referrer" content="no-referrer" />
-    <meta name="theme-color" content="#063c39" />
-    <title>BonusLens · Shift bonus check</title>
+    <meta name="theme-color" content="#102344" />
+    <title>RestClause · Shift bonus check</title>
     <style>* {
   box-sizing: border-box;
 }
@@ -666,6 +666,91 @@ footer summary{font-size:13px}
 #agent-app .ns-main{max-width:100%;padding:0}
 #agent-app .ns-header{max-width:100%}
 @media(max-width:480px){#agent-app .ns-shell,#agent-app .ns-app{min-width:0;width:100%}}
+
+/* Evening shift */
+:root{--ink:#102344;--line:#d9e3ee;--green:#10597a;--soft:#f3f7fc;background:#eff4fa}
+body{background:radial-gradient(ellipse at 80% 0%,#ffe7ccaa,transparent 35rem),radial-gradient(ellipse at 0% 14%,#d4e7ff,transparent 46rem)}
+header{background:#ffffffbd;backdrop-filter:blur(22px);border-color:#fff}
+.brand{letter-spacing:-1.2px}
+.brand svg{filter:drop-shadow(0 3px 5px #14274a22)}
+#top{background:linear-gradient(118deg,#091932,#1b3a62 60%,#de9358);box-shadow:0 16px 38px -15px #11274466;min-height:345px;margin:26px 0 32px;perspective:920px}
+#top img{width:76%;filter:saturate(.88);mask-image:linear-gradient(90deg,transparent,#000 72%)}
+#top:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0b1933 1%,#0b1e3ce8 32%,#10234422 77%),linear-gradient(0deg,#09193360,transparent 65%);z-index:1;pointer-events:none}
+#top div{z-index:2}
+#top h1{line-height:1.09;max-width:10em;font-size:clamp(42px,5.1vw,67px);text-wrap:balance}
+#top h1:lang(ml){line-height:1.4;max-width:14em}
+#top em{display:block;color:#ffcb87;background:linear-gradient(108deg,#ffb361,#ffe2b7 65%);background-clip:text;-webkit-text-fill-color:transparent}
+#top p{color:#e6edf9;font-size:17px;margin-bottom:0}
+.heroActions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:24px}
+#example,#start{font-size:15px;line-height:1.4;text-decoration:none;display:inline-flex;align-items:center;padding:13px 17px;margin:0;border-radius:14px;min-height:48px}
+#start{color:#13233f;background:linear-gradient(135deg,#ffda9c,#ffae62);box-shadow:inset 0 1px 1px #fff9,0 6px 16px #070e2838}
+#example{background:#ffffff0f;border:1px solid #ffffff57;color:white;backdrop-filter:blur(12px)}
+#example:hover{background:#ffffff20}
+.dial{position:absolute;z-index:1;right:10%;top:50%;margin:0;width:clamp(196px,23vw,286px);aspect-ratio:1;border-radius:50%;pointer-events:none;transform:translateY(-50%) rotateX(var(--lift,6deg)) rotateY(var(--tilt,-13deg));transform-style:preserve-3d;transition:transform .45s ease-out;background:linear-gradient(135deg,#fff8,transparent 28%,#051c3b45 60%,#ffe9c252),#0a23457a;border:2px solid #ffefd9bf;box-shadow:inset 0 0 20px #ffebcf80,5px 7px 0 #0b1a3559,6px 8px 1px #ffffff6b,0 25px 48px #05112380;backdrop-filter:blur(10px)}
+.dial svg{width:100%;transform:translateZ(14px);filter:drop-shadow(0 3px 4px #0c1936a8)}
+.dial path{transform-origin:120px 120px}
+.dial path[transform]{transform-origin:0 0}
+.dial .hour{stroke:#ffcb80}
+.dial figcaption{position:absolute;top:65%;left:0;width:100%;text-align:center;font-size:10px;letter-spacing:1.4px;text-shadow:0 1px 4px #08152b}
+.dial time{display:block;font:600 19px/1.25 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+.card,#result:not(:empty),#assistant,dialog{box-shadow:0 18px 50px -25px #10234438,inset 0 1px 0 white;border:1px solid #dce5f0;background:#ffffffed}
+aside.card{background:linear-gradient(135deg,white,#f3f8ff)}
+.step b,#preview,#files,#quick [role=status]{background:#e6f2ff}
+.step:not(:last-child):after{border-color:#c3d9ef}
+.step p{color:#445b74}
+#run{background:linear-gradient(122deg,#13365e,#116986)}
+#shift input,#shift select,#quick input,textarea{border-color:#bbcde0;border-radius:12px}
+#shift :is(input,select):focus-visible,#quick input:focus-visible,textarea:focus-visible{outline:3px solid #9cd8fa;outline-offset:1px}
+.source-card{background:linear-gradient(135deg,#f1f7ff,#fff);border-top:4px solid #26759c}
+#records>div:nth-child(2) .source-card{border-top-color:#eb9442}
+#assistant{padding:12px 20px;margin:20px 0}
+#advanced{background:transparent;color:var(--green);width:100%;text-align:left;padding:10px 0}
+#advanced:after{content:"＋";float:right}
+#advanced[aria-expanded=true]:after{content:"−"}
+#connected[hidden],#agent-app .ns-key-help>a,#agent-app .ns-dev,#agent-app .ns-devtoggle,#ns-export{display:none!important}
+#agent-app .ns-main{grid-template-columns:1fr}
+@keyframes dialIn{from{opacity:0;transform:translateY(-43%) rotateX(20deg) rotateY(-45deg) scale(.83)}}
+@keyframes lightPass{from{transform:translateX(-170%)}to{transform:translateX(170%)}}
+@media(prefers-reduced-motion:no-preference){
+ .dial{animation:dialIn .95s cubic-bezier(.2,.75,.22,1) backwards}
+ .dial:after{content:"";position:absolute;inset:0;clip-path:circle(50%);border-radius:50%;background:linear-gradient(115deg,transparent 38%,#fff3,transparent 62%);background-size:300% 100%;background-position:0 0;animation:glass 1.8s .4s both}
+ @keyframes glass{from{background-position:100% 0}to{background-position:0 0}}
+ #start,.source-card,.step b{transition:transform .24s ease,box-shadow .24s ease}
+ #start:hover,.source-card:hover{transform:translateY(-3px);box-shadow:0 12px 24px #132d5420}
+ .step:hover b{transform:rotate(-7deg) scale(1.07)}
+ #connected:not([hidden]),.source-card{animation:arrive .35s ease-out}
+}
+@media(max-width:900px){.dial{right:6%}#top div{width:65%}}
+@media(max-width:760px){
+ #top{padding:25px 22px 213px;margin:16px 0 22px}
+ #top div{width:100%}
+ #top img{width:100%;height:270px;mask-image:linear-gradient(transparent,#000 40%);object-position:58% 55%}
+ #top:before{background:linear-gradient(#091932 25%,#0b1e3cf0 calc(100% - 250px),transparent calc(100% - 150px))}
+ #top h1{font-size:clamp(34px,9.4vw,51px)}
+ #top p{font-size:15px}
+ .dial{width:171px;right:calc(50% - 85px);top:calc(100% - 110px)}
+ .dial figcaption{font-size:8px}
+ .dial time{font-size:15px}
+ .heroActions{gap:8px;margin-top:16px}
+ #start,#example{font-size:13px;padding:11px 12px}
+ #start:lang(ml),#example:lang(ml){font-size:12px}
+ #top h1:lang(ml){font-size:23px}
+}
+@media(max-width:395px){.heroActions>*{justify-content:center;width:100%}}
+@media(prefers-reduced-motion:reduce){.dial{transition:none;transform:translateY(-50%)}}
+
+
+.dial figcaption{top:64%;width:43%;left:28.5%;border-radius:14px;background:#0a1c35cf;transform:translateZ(16px);padding:2px 0 4px;line-height:1.24;letter-spacing:.9px}
+@media(max-width:760px){.dial figcaption{width:48%;left:26%;letter-spacing:.4px}.heroActions>*{justify-content:center;flex:auto}}
+@media(max-width:465px){.heroActions>*{width:100%}}
+
+
+#consent strong{overflow-wrap:anywhere;color:var(--green);font-size:14px}
+.sharing{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:#eef5ff;border-radius:14px;padding:14px}
+.sharing dt{font-size:13px;color:#435977}
+.sharing dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+#consent summary{font-size:14px}
+#consent h2{font-size:23px}
 </style>
   </head>
   <body>
@@ -673,16 +758,16 @@ footer summary{font-size:13px}
       <nav>
         <a class="brand" href="#top"
           ><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
-            <rect width="36" height="36" rx="12" fill="#09564b" />
+            <rect width="36" height="36" rx="12" fill="#132d54" />
             <circle cx="18" cy="16" r="8" fill="#ffbf58" />
-            <path d="M5 22H31M8 27H28" stroke="#09564b" stroke-width="6" />
+            <path d="M5 22H31M8 27H28" stroke="#132d54" stroke-width="6" />
             <path
               d="M7 21H29M11 26H25"
               stroke="white"
               stroke-width="2.4"
               stroke-linecap="round"
             /></svg
-          >BonusLens</a
+          >RestClause</a
         >
         <a id="ask" href="#quick">Ask the guide ↓</a
         ><button id="lang" type="button">മലയാളം</button>
@@ -692,7 +777,7 @@ footer summary{font-size:13px}
       <div id="top"></div>
       <section id="workspace"></section>
       <section id="quick" class="card"></section>
-      <p hidden id="notice"></p><footer>BonusLens · Offline edition · Local records only</footer>
+      <p hidden id="notice"></p><footer>RestClause · Offline edition · Local records only</footer>
     </main>
     <dialog aria-label="Permission"><form method="dialog" id="consent"></form></dialog>
     <script>"use strict";
@@ -1109,7 +1194,7 @@ function mountGuide(tr) {
   const el = document.querySelector("#quick");
   el.replaceChildren();
   const heading = document.createElement("h2");
-  heading.textContent = tr("Ask BonusLens", "ബോണസ്‌ലെൻസിനോട് ചോദിക്കാം");
+  heading.textContent = tr("Ask RestClause", "RestClause സഹായം");
   const text = document.createElement("p");
   text.textContent = tr(
     "No key needed. Ask about a shift, try RC01, RC02, RC04 or RC07, or draft a question using on-device AI.",
@@ -1164,6 +1249,7 @@ function mountGuide(tr) {
   addWriter(el,tr,input);
 }
 
+
 const by = (id) => document.getElementById(id);
 function save(name, data) {
   const url = URL.createObjectURL(
@@ -1171,7 +1257,7 @@ function save(name, data) {
   );
   const a = document.createElement("a");
   a.href = url;
-  a.download = "BonusLens-" + name + ".json";
+  a.download = "RestClause-" + name + ".json";
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
@@ -1204,8 +1290,8 @@ function mountFiles(tr, html, load) {
     txt +
     "</summary><p>" +
     tr(
-      "Local JSON only, up to 128 KB. Opening a case replaces this form. Only import records from people you trust.",
-      "128 KB വരെയുള്ള JSON മാത്രം. കേസ് തുറന്നാൽ ഫോം മാറും. വിശ്വസിക്കുന്ന രേഖകൾ മാത്രം ഉപയോഗിക്കുക.",
+      "RestClause files only, up to 128 KB. Opening a case replaces this form. Only import records from people you trust.",
+      "128 KB വരെയുള്ള RestClause ഫയലുകൾ മാത്രം. കേസ് തുറന്നാൽ ഫോം മാറും. വിശ്വസിക്കുന്ന രേഖകൾ മാത്രം ഉപയോഗിക്കുക.",
     ) +
     "</p><label>" +
     tr("Open private case", "സ്വകാര്യ രേഖ") +
@@ -1289,7 +1375,7 @@ function handoff(result, tr, html, money) {
     "</p><label>" +
     tr("Load reply for this case", "മറുപടി തുറക്കുക") +
     '<input type="file" accept=".json" id="replyInput"></label><div id="replyText"></div><label>' +
-    tr("Compare revised shift JSON", "പുതുക്കിയ ഷിഫ്റ്റ് JSON") +
+    tr("Compare a revised shift file", "പുതുക്കിയ ഷിഫ്റ്റ് ഫയൽ") +
     '<input type="file" accept=".json" id="updatedInput"></label><p id="recalculated"></p><p role="status" id="fileStatus"></p></details>';
   if (result.s.statement === "final") {
     const entry = document.createElement("div");
@@ -1510,9 +1596,9 @@ function render() {
   document.documentElement.lang = ml ? "ml" : "en";
   $("#lang").textContent = ml ? "English" : "മലയാളം";
   $("#ask").textContent = tr("Help", "സഹായം");
-  if ($("#advanced")) $("#advanced").textContent=tr("Connected agents · Optional","നെറ്റ്‌വർക്ക് ഏജന്റുകൾ · ഐച്ഛികം");
+  if ($("#advanced")) $("#advanced").textContent=tr("Advanced chat · Optional","കൂടുതൽ ചാറ്റ് സൗകര്യങ്ങൾ");
   $("#notice").textContent = tr(
-    "Use the guide above without a key. For advanced agent chat, connect a provider here. Only use fictional examples. Your provider receives chat messages.",
+    "Only this optional chat needs a model provider. It receives your messages and may charge for usage. Use sample cases only. The guide and bonus check are free.",
     "സാമ്പിളുകൾക്കുള്ള AI ചാറ്റ്. സെറ്റിങ്ങിൽ മോഡൽ ബന്ധിപ്പിക്കുക. ചാറ്റ് സേവനദാതാവിന് പോകും. സ്വകാര്യ വിവരങ്ങൾ ഫോമിൽ മാത്രം നൽകുക.",
   );
   const glyph = (path) => '<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>';
@@ -1529,11 +1615,16 @@ function render() {
     <div><small>${glyph(icons[2])} ${tr("Rider desk · Kerala", "റൈഡർ ഡെസ്ക് · കേരളം")}</small>
     <h1>${tr("Check your <em>shift bonus.</em>", "ഷിഫ്റ്റ് ബോണസ് പരിശോധിക്കാം.")}</h1>
     <p>${tr("Took a break in the heat? See if your offer’s time exception could change your delivery bonus.", "ചൂടിൽ വിശ്രമമെടുത്തോ? ഓഫറിലെ സമയ ഇളവ് ബോണസിനെ എങ്ങനെ ബാധിക്കുമെന്ന് നോക്കാം.")}</p>
-    <button type="button" id="example">${tr("Explore a sample shift","മാതൃക നോക്കാം")} &nbsp; →</button></div>`;
+    <section class="heroActions"><a href="#workspace" id="start">${tr("Check my shift","ഷിഫ്റ്റ് പരിശോധിക്കാം")} ↘</a><button type="button" id="example">${tr("Explore a sample shift","മാതൃക നോക്കാം")} &nbsp; →</button></section></div>`;
   if (cfg.i) {
 
-    return publisher();
+    publisher();
   }
+  drawDial();
+  if(cfg.i)return;
+  $("#start").onclick = (ev) => {
+    if(demo){$("#private").click();if(demo)ev.preventDefault()}
+  };
   $("#example").onclick = () => {
     if (!demo && (result || Object.values(values).some(Boolean))) {
       if (!confirm(tr("Clear this shift and open the fictional sample?", "ഈ ഷിഫ്റ്റ് മായ്ച്ച് മാതൃക തുറക്കണോ?"))) return;
@@ -1891,6 +1982,13 @@ function local() {
   return { s, t, b, r: evaluate(s, t, b), links: [] };
 }
 function consent(url, title) {
+  const target=new URL(url);
+  const names={offer:["Offer","ഓഫർ"], version:["Version","പതിപ്പ്"],zone:["District","ജില്ല"],day:["Date","തീയതി"],start:["Start","തുടക്കം"],end:["End","അവസാനം"],at:["Time","സമയം"],hazard:["Warning","മുന്നറിയിപ്പ്"]};
+  const fields=Array.from(target.searchParams,([key,val])=>{
+    const value=["start","end","at"].includes(key) ? String(Math.floor(+val/60)).padStart(2,"0")+":"+String(+val%60).padStart(2,"0")+" IST" :
+      val==="heatwave" ? tr("Heatwave","ഉഷ്ണതരംഗം") : val;
+    return '<div><dt>'+html(names[key]?tr(...names[key]):key)+'</dt><dd>'+html(value)+'</dd></div>';
+  }).join("");
   $("#consent").innerHTML =
     "<h2>" +
     title +
@@ -1899,7 +1997,7 @@ function consent(url, title) {
       "Only the sample lookup fields below will be sent. Your order count and pay stay here. The publisher can see your IP address.",
       "താഴെയുള്ള മാതൃകാ വിവരങ്ങൾ മാത്രം അയയ്ക്കും. ഓർഡർ എണ്ണവും വേതനവും ഇവിടെ തുടരും. സൈറ്റിന് IP കാണാം.",
     ) +
-    "</p><details open><summary>"+tr("Exact request","അയയ്ക്കുന്ന വിവരങ്ങൾ")+"</summary><pre>GET " +
+    '</p><strong>'+html(target.host)+'</strong><dl class="sharing">'+fields+'</dl><details><summary>'+tr("Technical details","സാങ്കേതിക വിവരങ്ങൾ")+"</summary><pre>GET " +
     html(url) +
     '</pre></details><div class="actions"><button value="yes">' +
     tr("Allow once", "അനുവദിക്കുക") +
@@ -2144,6 +2242,41 @@ if (location.hash === "#RC04") {
   demo = true;
   values.caseId = "RC04";
 }
+// The dial shows wall time in Kerala. Calculations use only the shift records.
+function drawDial() {
+  const hero = $("#top");
+  const dial = document.createElement("figure");
+  dial.className = "dial";
+  dial.setAttribute("aria-hidden", "true");
+  const ticks = Array.from({length:60}, (_,i) =>
+    '<path transform="rotate('+i*6+' 120 120)" d="M120 15v'+(i%5?5:12)+'" stroke-width="'+(i%5?1:3)+'" opacity="'+(i%5?.56:1)+'"/>'
+  ).join("");
+  dial.innerHTML = '<svg viewBox="0 0 240 240" fill="none" stroke="currentColor" stroke-linecap="round">'+
+    '<circle cx="120" cy="120" r="113" stroke-opacity=".52"/>'+ticks+
+    '<g fill="currentColor" stroke="none" text-anchor="middle" font-size="11" letter-spacing="2"><text x="120" y="45">12</text><text x="199" y="124">3</text><text x="41" y="124">9</text></g>'+
+    '<path class="hour" d="M120 120V74" stroke-width="8"/><path class="minute" d="M120 120V51" stroke-width="5"/>'+
+    '<circle cx="120" cy="120" r="7" fill="#ffb564" stroke-width="2"/></svg>'+
+    '<figcaption><time></time><span>KERALA · IST</span></figcaption>';
+  hero.append(dial);
+  const clock = new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
+  function update(){
+    if (!dial.isConnected) return;
+    const value=clock.format(new Date()), [h,m]=value.split(":").map(Number);
+    dial.querySelector("time").textContent=value;
+    dial.querySelector(".hour").style.transform="rotate("+(h*30+m/2)+"deg)";
+    dial.querySelector(".minute").style.transform="rotate("+m*6+"deg)";
+    setTimeout(update,60020-Date.now()%60000);
+  }
+  update();
+  hero.onpointermove = e => {
+    if(e.pointerType!=="mouse" || !matchMedia("(prefers-reduced-motion:no-preference)").matches)return;
+    const r=hero.getBoundingClientRect();
+    hero.style.setProperty("--tilt",((e.clientX-r.left)/r.width-.5)*24+"deg");
+    hero.style.setProperty("--lift",(.5-(e.clientY-r.top)/r.height)*22+"deg");
+  };
+  hero.onpointerleave=()=>{hero.style.removeProperty("--tilt");hero.style.removeProperty("--lift")};
+}
+
 render();
 </script>
   </body>

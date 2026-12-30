@@ -1,4 +1,4 @@
-# BonusLens v5 | Review against the 21-page brief
+# RestClause v6 | Review against the 21-page brief
 
 The web build runs on four public HTTPS origins and four local development ports. The Android build is a separate offline client. All public examples are synthetic. Personal inputs support conditional comparisons only. No employer has verified the terms and no payout is authorised.
 

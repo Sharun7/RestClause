@@ -6,7 +6,7 @@ function save(name, data) {
   );
   const a = document.createElement("a");
   a.href = url;
-  a.download = "BonusLens-" + name + ".json";
+  a.download = "RestClause-" + name + ".json";
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
@@ -39,8 +39,8 @@ export function mountFiles(tr, html, load) {
     txt +
     "</summary><p>" +
     tr(
-      "Local JSON only, up to 128 KB. Opening a case replaces this form. Only import records from people you trust.",
-      "128 KB വരെയുള്ള JSON മാത്രം. കേസ് തുറന്നാൽ ഫോം മാറും. വിശ്വസിക്കുന്ന രേഖകൾ മാത്രം ഉപയോഗിക്കുക.",
+      "RestClause files only, up to 128 KB. Opening a case replaces this form. Only import records from people you trust.",
+      "128 KB വരെയുള്ള RestClause ഫയലുകൾ മാത്രം. കേസ് തുറന്നാൽ ഫോം മാറും. വിശ്വസിക്കുന്ന രേഖകൾ മാത്രം ഉപയോഗിക്കുക.",
     ) +
     "</p><label>" +
     tr("Open private case", "സ്വകാര്യ രേഖ") +
@@ -124,7 +124,7 @@ export function handoff(result, tr, html, money) {
     "</p><label>" +
     tr("Load reply for this case", "മറുപടി തുറക്കുക") +
     '<input type="file" accept=".json" id="replyInput"></label><div id="replyText"></div><label>' +
-    tr("Compare revised shift JSON", "പുതുക്കിയ ഷിഫ്റ്റ് JSON") +
+    tr("Compare a revised shift file", "പുതുക്കിയ ഷിഫ്റ്റ് ഫയൽ") +
     '<input type="file" accept=".json" id="updatedInput"></label><p id="recalculated"></p><p role="status" id="fileStatus"></p></details>';
   if (result.s.statement === "final") {
     const entry = document.createElement("div");

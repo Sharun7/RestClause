@@ -11,6 +11,16 @@ with sync_playwright() as p:
     t.on("request",lambda r:calls.append(r.url) if ":8700/" not in r.url else None)
     t.on("response",lambda r:print("Unavailable",r.url) if r.status>=400 else None)
     t.goto("http://127.0.0.1:8700/")
+    assert t.inner_text('.brand').strip() == 'RestClause'
+    t.locator('#ns-input').wait_for(state='attached')
+    assert not t.is_visible('#connected')
+    assert not t.is_visible('#ns-export')
+    t.click('#advanced')
+    t.reload()
+    t.locator('#connected').wait_for()
+    t.click('#advanced')
+    assert not t.is_visible('#connected')
+    assert t.inner_text('.dial time').count(':') == 1
     for width in [320,360,390,768,1024,1440]:
         t.set_viewport_size({"width":width,"height":844})
         for lang in ["en","ml"]:
