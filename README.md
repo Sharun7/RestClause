@@ -1,25 +1,65 @@
 # RestClause
 
-**Did a heat break change my delivery bonus?**
+**Why did six deliveries earn a zero bonus?**
 
-[Open the rider desk](https://restclause.aglowcoconut10.chatgpt.site/) · [Read the project report](docs/RestClause-Report.pdf) · [Android test APK](release/RestClause.apk) · [Verification](docs/public/README.md) · [Product assessment](docs/Assessment.md)
+[Open the app](https://sharun7.github.io/RestClause/) · [Challenge endpoint](https://restclause.aglowcoconut10.chatgpt.site/) · [Project report](docs/RestClause-Report.pdf) · [Android APK](release/RestClause.apk) · [Test runs](https://github.com/Sharun7/RestClause/actions)
 
-![RestClause showing a Kerala shift, the layered rupee model and the private bonus checker](docs/rider-desk.png)
+![RestClause rider desk with the three layers of a shift decision](docs/rider-desk.png)
 
-A delivery rider in Palakkad completes six orders, spends 195 minutes online and receives no bonus. The offer requires 210 minutes. But what if a heat warning at the start of the shift waived that condition?
+A delivery rider finishes six orders in Palakkad. The statement shows ₹0. The offer requires 210 minutes online, and the rider logged 195. The missing detail is whether a heat warning at the start of the shift waived those 15 minutes.
 
-RestClause checks one shift against the accepted offer and the relevant bulletin. It shows the calculation, identifies missing evidence and helps the rider write a question in English. The sample records are fictional. A difference is a reason to ask for review, never proof that a payment is owed.
+RestClause reconstructs one decision from the accepted offer, the warning and the statement. The rider can inspect each source, decline a lookup, edit the question and decide what to share. Nothing is submitted automatically.
 
-## Try the decision in under a minute
+## Try the agent path in a minute
 
-Choose **Explore a sample shift → Check bonus**. Approve each lookup separately. Open the source cards and edit the question before sharing it. No account or API key is needed.
+1. Choose **Explore a sample shift** and leave RC01 selected.
+2. Choose **Ask agents**. Approve the Offer Book request and then the separate Heat Archive request.
+3. Inspect the difference and **Agent activity**. Open the source details to check the underlying times.
+4. Repeat with RC02. Five deliveries miss the six-order target, so the planner skips the weather site entirely.
+5. For the free neural writer, choose **Draft with on-device AI** and then **Generate question**. First use downloads model files. Review the wording before sharing.
 
-| Case | What changes | What the rider sees |
+| Sample | What changes | Expected decision |
 | --- | --- | --- |
-| RC01 | Six orders, 195 minutes, qualifying warning | **₹120 to review** |
-| RC02 | Only five orders | The target is missed. No weather lookup. |
-| RC07 | Warning covers multiple hazards | More evidence needed. No speculative amount. |
-| RC04 | A separate statement shows ₹120 | The amounts match. |
+| RC01 | Six deliveries, 195 minutes and a qualifying heat warning | +₹120 for review |
+| RC02 | Only five deliveries | ₹0 difference and no weather request |
+| RC07 | Warning covers multiple hazards | More evidence needed, no invented amount |
+| RC04 | Revised statement shows ₹120 | ₹0 difference |
+
+![Comparison of recorded and calculated amounts](docs/comparison10.png)
+
+## What is real?
+
+**Public weather history.** Open **Check real weather history** under the form. The default date is 29 April 2024, when [an orange heat alert was reported for Palakkad](https://www.onmanorama.com/news/kerala/2024/04/29/heatwave-in-kerala-orange-alert-in-palakkad.html). Choose a district, date and hour. An explicit permission button requests a day of ERA5 data from [Open-Meteo](https://open-meteo.com/en/docs/historical-weather-api). Data attribution is Copernicus ERA5 via Open-Meteo, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The daily high is computed from the returned hourly series. A district reference point is approximate. A temperature estimate cannot establish the exact warning level, time of issue or an employer's waiver.
+
+**Private records.** Under **My shift**, use manual entry, paste spreadsheet rows or load a case file. Use only the terms you actually accepted. The supported rule is a single fixed bonus with an order threshold and a time threshold. Other incentive structures need separate review. A prefilled amount is never sent to a partner.
+
+**Controlled examples.** RC6, the shifts and the bulletin records are fictional. No delivery platform has verified the example waiver. All four partner sites are operated by this project. The difference shown is a question for support, never a guarantee of payment.
+
+## How the agents communicate
+
+```mermaid
+sequenceDiagram
+    participant R as Rider
+    participant P as Browser planner
+    participant O as Offer Book
+    participant H as Heat Archive
+    R->>P: Choose public example
+    P->>R: Request permission for terms
+    R->>P: Allow once
+    P->>O: Read public offer via bridge
+    O-->>P: Version and thresholds
+    opt Warning could change the result
+        P->>R: Request new permission
+        R->>P: Allow once
+        P->>H: Read public bulletin via bridge
+        H-->>P: Hazard and validity interval
+    end
+    P-->>R: Checked difference or missing evidence
+```
+
+The [planner](src/planner.js) runs in a dedicated browser worker. The [coordinator](src/agents.js) discovers the remote action catalog, accepts only the named read operation and calls the owning site's Cognizant action bridge. Each response is validated before the worker decides whether to request more evidence. The browser rechecks the result using the [same deterministic rule](src/rule.js). Denial and missing records remain visible.
+
+The coordinator uses rules for routing. The optional SmolLM2 writer runs locally in a separate worker and receives a topic only. It has no authority to change the calculation. Advanced chat is an independent option for testing model-driven delegation. The ordinary review and agent checks cost no API credits.
 
 ## How the four sites work together
 
@@ -49,7 +89,7 @@ npm start
 
 Open [localhost on port 8700](http://127.0.0.1:8700/). Keep the server running for all four sites. For a standalone copy, download [RestClause-Offline.html](RestClause-Offline.html) and open it locally. It uses bundled records.
 
-[Automated checks](https://github.com/Sharun7/RestClause/actions/workflows/verify.yml) · [Implementation review](docs/Implementation-audit.md) · [Pilot plan](docs/pilot.md) · [Original brief](docs/RestClause.pdf)
+[Automated checks](https://github.com/Sharun7/RestClause/actions/workflows/verify.yml) · [Original brief](docs/RestClause.pdf)
 
 
 ## Run on Windows
@@ -80,7 +120,7 @@ For file-based testing use src/example.case.json, then src/example.revised.json.
 
 No verified platform feed or historical employer waiver is bundled. The example uses an invented clause and warning. The public data files must never contain personal records. Real issuer integration would require a dated source, rider acceptance evidence, supersession checks and independent verification. The current public records have a revision and current flag. The code checks these at read time, without signature verification or automatic updates. The private case importer also displays supplied revision histories and detects multiple current versions. Re-run after any change. The private calculator trusts what the user transcribes. It does not contact a platform, file a dispute, transfer money, or establish legal rights.
 
-The main calculation follows src/rule.js, using integer paise, inclusive start and exclusive end. A negative difference describes an extra credit. Unknown evidence has no numeric result. The private form makes no requests for entered values. The sample form uses direct scoped JSON reads after permission. The chat uses a separate agent path with read-only website tools, an evidence planner and the official action bridge. No chat action is able to read the private form. The local demo action uses the included fixture snapshot. Authoritative sample comparisons use the form's fresh publisher reads.
+The main calculation follows src/rule.js, using integer paise, inclusive start and exclusive end. A negative difference describes an extra credit. Unknown evidence has no numeric result. The private form makes no requests for entered values. Check bonus uses scoped JSON reads after permission. Ask agents delegates the same case through the partner action bridges. The chat uses a separate agent path with read-only website tools, an evidence planner and the official action bridge. No chat action is able to read the private form. The local demo action uses the included fixture snapshot. Authoritative sample comparisons use the form's fresh publisher reads.
 
 ## Developer guide
 
@@ -101,6 +141,31 @@ Run `node test.mjs` for 36 regression cases and 10,604 combinations. For browser
 - Use the current official checkout and Chrome to run `node conformance/check_site.mjs https://YOUR-HOST/` for each site. Confirm a complete pass and verify actual model access with a limited credential. Run at least one real conversation and reject a partner call. Local scripted validation is only a development check.
 - Before public claims, confirm historical terms with a consenting worker organisation. Measure unsupported amounts, unnecessary disclosures, comprehension and time to a correct draft against manual review. No field or employer validation has occurred.
 
+## Test evidence and reproducibility
+
+Run `node verify.mjs` for the deterministic cases, exhaustive combinations, file revision checks and weather validation. For the browser tests, start the local servers and install Playwright for Python. Set `CHROME` to the installed Chrome executable.
+
+```sh
+python browser_test.py
+python audit_test.py
+python agent_test.py
+```
+
+The agent suite exercises both partner formats, refusal at either step, a mixed warning, a skipped request and a revised statement. Passing a public URL to the agent suite also exercises the historical weather service. Set `TEST_WRITER=1` to request the optional in-browser model download and verify a generated draft. Historical archive values can be revised by the provider.
+
+[Public verification logs](docs/public/) · [Continuous integration](https://github.com/Sharun7/RestClause/actions/workflows/verify.yml) · [Pages deployment](https://github.com/Sharun7/RestClause/actions/workflows/pages.yml)
+
+The developer conformance checks use the four root HTTPS sites. The optional live OpenRouter check was skipped without a key. GitHub Pages serves a second Rider Desk under a project path. For challenge discovery use the dedicated root URL. No credentials or private records are part of the Pages artifact.
+
+## Android
+
+The [test APK](release/RestClause.apk) is an offline Java client for Android 8 and later. Calculation and sharing work without a network account. Agent lookups, archive research and the local AI writer belong to the web app. Rebuild with JDK 17+, Android SDK 35 and build-tools 35.0.0 by setting ANDROID_HOME and running `python android/build.py`. A different signing key requires a fresh install.
+
+## How to validate impact
+
+The next milestone is a consented comparison with real riders and support advisers. Obtain a dated, redacted offer, its actual exception text and an authoritative bulletin covering shift start. Have two independent reviewers mark the cases before testing. Alternate manual and assisted review. Track time to the first correct question, unsupported amounts, unnecessary disclosures and whether each participant can explain the result. The [pilot worksheet](docs/pilot.csv) is blank until a study is run.
+
 ## Credits
 
 RestClause source is provided under Apache-2.0. The interactive model uses [Three.js](THREE-LICENSE.txt). Rebuild with Three.js 0.180.0 and esbuild 0.25.12 using `npx esbuild scene-source.js --bundle --minify --outfile=src/object.js`. The generated local release includes Cognizant's agentic-web tooling output and its copy of the nsdeploy browser runtime. See LICENSE and each runtime's README.md and LICENSE.txt. The Open Agentic Web Challenge, its organisers and delivery platforms have not endorsed this project.
+

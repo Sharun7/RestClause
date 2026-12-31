@@ -128,3 +128,12 @@ for (const [question,expected] of [
   ["offer version",3],["contact support",4],["", -1]
 ]) assert.equal(classify(question),expected,question);
 console.log("English topic checks passed");
+
+import {describe} from "./src/weather.js";
+const day10="2024-04-29";
+const wx={latitude:10.75,longitude:76.75,utc_offset_seconds:19800,hourly_units:{temperature_2m:"°C"},
+  hourly:{temperature_2m:Array(24).fill(30),time:Array.from({length:24},(_,i)=>day10+"T"+String(i).padStart(2,"0")+":00")}};
+assert.match(describe(wx,day10,12,10.77,76.65),/30.0 °C/);
+for(const bad of [{...wx,longitude:72},{...wx,utc_offset_seconds:0},{...wx,hourly_units:{temperature_2m:"°F"}},{...wx,hourly:{...wx.hourly,temperature_2m:[null]}}])assert.throws(()=>describe(bad,day10,12,10.77,76.65));
+assert.throws(()=>describe(wx,"2024-04-28",12,10.77,76.65));
+console.log("Weather time, location, units and coverage checks passed");

@@ -1,0 +1,38 @@
+name: Publish Rider Desk
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: restclause-pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: node verify.mjs
+      - run: node build.mjs
+        env:
+          RIDER_DESK: https://restclause.aglowcoconut10.chatgpt.site
+          OFFER_BOOK: https://restclause-offer.aglowcoconut10.chatgpt.site
+          HEAT_ARCHIVE: https://restclause-heat.aglowcoconut10.chatgpt.site
+          SECOND_ARCHIVE: https://restclause-alternate.aglowcoconut10.chatgpt.site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/rider_desk
+          include-hidden-files: true
+      - id: deploy
+        uses: actions/deploy-pages@v4

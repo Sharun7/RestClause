@@ -32,6 +32,7 @@ jobs:
           curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:8700/ > /dev/null
           python browser_test.py
           python audit_test.py
+          python agent_test.py
       - name: Run the release APK on a disposable Android device
         run: |
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"

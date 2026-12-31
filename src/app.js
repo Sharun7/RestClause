@@ -208,10 +208,42 @@ function render() {
       .join("") +
     "</aside></div></div>";
   const form = $("#shift");
+  if(location.protocol!=="file:"){
+    const weatherBox=document.createElement("div");
+    weatherBox.className="context";
+    form.after(weatherBox);
+    import("./weather.js").then(m=>m.weather(weatherBox));
+    if(demo){
+      $("#run").insertAdjacentHTML("afterend",'<button class="sub" id="delegate" type="submit">Ask agents</button>');
+      form.insertAdjacentHTML("beforeend",'<p>Ask agents uses live read actions on the partner sites. Each receives a public record selector after you approve. No API key required.</p>');
+    }
+  }
   if (!demo) {
     const files = document.createElement("div");
     files.id = "files";
     form.after(files);
+    form.insertAdjacentHTML("afterbegin",`<div class="paste"><button type="button" class="sub" id="paste">Paste shift details</button>
+      <div hidden><p>Paste two spreadsheet rows with these column names. Tab or comma separated. Use YYYY-MM-DD and 24-hour times. Replace the example with your own values.</p>
+      <textarea aria-label="Shift rows" rows="5" maxlength="2500" placeholder="offer,version,zone,day,start,end,orders,minutes,statement,posted,min,threshold,amount,source,exception&#10;RC6,3,Palakkad,2026-05-15,12:00,16:00,6,195,final,0,6,210,120,RC6-v3,heat"></textarea>
+      <p>Use pending or final for statement. Use heat only for a confirmed time waiver, none for no waiver. Omit unknown columns. Review all values before checking.</p>
+      <button type="button" class="sub" id="populate">Fill listed fields</button><p role="status"></p></div></div>`);
+    const area=$(".paste textarea"), info=$(".paste [role=status]");
+    $("#paste").onclick=()=>{area.parentElement.hidden=!area.parentElement.hidden};
+    $("#populate").onclick=()=>{
+      const lines=area.value.trim().split(/\r?\n/);
+      const sep=lines[0].includes("\t")?"\t":",";
+      const keys=lines[0].split(sep).map(k=>k.trim()), vals=lines[1]?.split(sep).map(v=>v.trim());
+      const allowed=area.placeholder.split("\n")[0].split(",");
+      if(lines.length!==2||keys.length!==vals?.length||new Set(keys).size!==keys.length||keys.some((k,i)=>{
+        if(!allowed.includes(k))return true;
+        const field=form.elements.namedItem(k).cloneNode(true);
+        field.value=vals[i];
+        return field.value!==vals[i]||!field.checkValidity()||vals[i].length>80;
+      })){info.textContent="Check the column names, values and number of rows. No fields changed.";return}
+      if(Object.values(values).some(Boolean)&&!confirm("Replace this shift? Omitted fields will be cleared."))return;
+      stop();values=Object.fromEntries(keys.map((k,i)=>[k,vals[i]]));render();
+      $("#shift h2").insertAdjacentHTML("afterend","<p>Imported locally. Check the values against your records.</p>");
+    };
     mountFiles(tr, html, (incoming) => {
       stop();
       values = {};
@@ -296,6 +328,7 @@ function render() {
     stop();
     values = read();
     updateEvidence();
+    if($("#delegate")) $("#delegate").disabled=false;
     $("#run").disabled = false;
     show();
     if (demo) preview();
@@ -309,7 +342,14 @@ function render() {
     controller = new AbortController();
     $("#run").disabled = true;
     try {
-      const next = demo ? await runDemo() : local();
+      let next;
+      if(demo && e.submitter?.id==="delegate"){
+        $("#delegate").disabled=true;
+        const {collaborate}=await import("./agents.js");
+        if(seq!==token)return;
+        next=await collaborate(values.caseId,values.archive==="3",controller.signal,consent,
+          line=>{if(seq===token)$("#result").textContent=line});
+      }else next=demo?await runDemo():local();
       if (seq === token) {
         result = next;
         show();
@@ -325,6 +365,7 @@ function render() {
           "</p>";
       }
     } finally {
+      if(seq===token && $("#delegate"))$("#delegate").disabled=false;
       if (seq === token) $("#run").disabled = false;
     }
   };
@@ -492,7 +533,7 @@ function local() {
   };
   return { s, t, b, r: evaluate(s, t, b), links: [] };
 }
-function consent(url, title) {
+function consent(url, title, bridge=false) {
   const target=new URL(url);
   const names={offer:["Offer",null], version:["Version",null],zone:["District",null],day:["Date",null],start:["Start",null],end:["End",null],at:["Time",null],hazard:["Warning",null]};
   const fields=Array.from(target.searchParams,([key,val])=>{
@@ -509,7 +550,7 @@ function consent(url, title) {
       null,
     ) +
     '</p><strong>'+html(target.host)+'</strong><dl class="sharing">'+fields+'</dl><details><summary>'+"Technical details"+"</summary><pre>GET " +
-    html(url) +
+    (bridge ? "Agent manifest and read action · "+html(target.origin)+" · public selector "+html(target.searchParams.get("id")) : html(url)) +
     '</pre></details><div class="actions"><button value="yes">' +
     "Allow once" +
     '</button><button class="sub" value="no" autofocus>' +
@@ -594,6 +635,13 @@ function show() {
   out.innerHTML = "";
   out.className = result ? "card" : "";
   $("aside").hidden = !!result;
+  const layers=document.querySelectorAll(".rail span");
+  const labels=result ? [
+    result.t?.min!=null && Number.isFinite(result.t.min)?result.t.min+" orders required":"Offer unverified",
+    result.r.reason==="heat"?"Time waived":result.r.reason==="bulletin"?"Warning needed":result.r.reason==="orders"?"Weather skipped":"Heat warning",
+    result.r.delta===undefined?"Check evidence":result.r.delta===0?"Amounts match":money(result.r.delta)+" difference"
+  ]:["Offer terms","Heat warning","Bonus statement"];
+  layers.forEach((el,i)=>el.textContent="0"+(i+1)+"  "+labels[i]);
   if (!result) return;
   const { s, t, b, links, r } = result;
   const known = r.delta !== undefined;
@@ -720,6 +768,24 @@ function show() {
       + (entry.offer ? recordView(entry.offer) : "") + (entry.bulletin ? recordView(entry.bulletin) : "");
    audit.innerHTML="<summary>"+"Evidence log"+" · "+links.length+"</summary>"+history(result.now)+(result.previous?"<h3>"+"Previous records · history only"+"</h3>"+history(result.previous):"")
    out.append(audit)
+  }
+  if(result.trace){
+    const journal=document.createElement("section");
+    journal.className="journal";
+    journal.innerHTML="<small>Agent activity · public examples</small><ol>"+result.trace.map(line=>"<li>"+html(line)+"</li>").join("")+"</ol>";
+    out.querySelector("label").before(journal);
+    const write=document.createElement("button");
+    write.textContent="Draft with on-device AI";
+    write.className="sub";
+    write.onclick=()=>{
+      const topic=$("#quick input");
+      topic.value=r.reason==="bulletin"?"missing evidence":r.reason==="heat"?"heat break":"review my shift";
+      topic.dispatchEvent(new Event("input"));
+      $(".writer").open=true;
+      $(".writer").scrollIntoView({block:"center"});
+      $("#writeLocal").focus({preventScroll:true});
+    };
+    journal.append(write);
   }
   const ta = $("#result textarea");
   if (r.state === "pending" || r.reason === "input") {

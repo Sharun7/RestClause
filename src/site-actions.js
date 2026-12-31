@@ -9,7 +9,7 @@ export function register(actions, bridge = false) {
       " Sample IDs RC01, RC02, RC07, RC04 only. Defaults to RC01.",
     effect: "read",
     ...(bridge
-      ? { availability: "bridge", callerOrigins: [cfg.origins[0]] }
+      ? { availability: "bridge", callerOrigins: [cfg.origins[0], ...(cfg.origins[0].startsWith("https:") ? ["https://sharun7.github.io"] : [])] }
       : {}),
     inputSchema: {
       type: "object",
