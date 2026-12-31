@@ -33,6 +33,7 @@ jobs:
           python browser_test.py
           python audit_test.py
           python agent_test.py
+          python policy_test.py
       - name: Run the release APK on a disposable Android device
         run: |
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"

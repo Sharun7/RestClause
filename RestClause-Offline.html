@@ -654,6 +654,14 @@ nav{gap:14px;height:66px}.brand{font-size:21px}
 #workspace .rail span{overflow-wrap:anywhere}
 @media(max-width:620px){.rail span{overflow-wrap:anywhere;min-width:0}.journal button{white-space:normal}}
 
+
+.policy{padding:16px;background:#f7f5f0;border-radius:12px;margin-bottom:18px}
+.policy a,.context a{color:#76360d;text-decoration:underline}
+.policy p,.context p{font-size:16px;line-height:1.55}
+.policy select{width:100%;min-width:0;max-width:100%}
+.policy label{min-width:0;display:block}
+#scopeLabel{margin-top:16px}
+.nasa{border-top:1px solid #d6d3ce;margin-top:18px;padding-top:10px}
 </style>
   </head>
   <body>
@@ -1373,6 +1381,61 @@ function handoff(result, tr, html, money) {
   );
 }
 
+// Public descriptions are context only. No amount, threshold or waiver is inferred.
+const interviews="https://indianexpress.com/article/cities/mumbai/algorithms-cant-understand-our-pain-how-maharashtras-gig-workers-survive-the-heat-wave-10686477/lite/";
+const platforms={
+  swiggy:{
+    name:"Swiggy",
+    app:"https://play.google.com/store/apps/details?gl=IN&hl=en_IN&id=in.swiggy.deliveryapp",
+    terms:"Swiggy lists daily incentives, peak-hour bonuses and surge pay. Its sustainability report describes heat-linked surge, hourly guarantees and paid rest. These are distinct payment types.",
+    policy:"https://www.swiggy.com/corporate/wp-content/uploads/2026/12/Swiggy_Sustainability_Report.pdf#page=21",
+    citation:"Swiggy sustainability report",
+    account:"A Pune rider described a minimum working-time requirement for an afternoon incentive. Confirm whether your shift used working time or online time.",
+    question:"Could you confirm which offer version applied, which minutes counted, and whether any paid rest or heat surge was credited separately?"
+  },
+  zomato:{
+    name:"Zomato",
+    app:"https://play.google.com/store/apps/details?hl=en-IN&id=com.zomato.delivery",
+    terms:"Zomato lists delivery pay, bonuses and peak-hour extras. Eternal’s June 2025 heat advisory encourages voluntary ten-minute breaks each hour. It does not establish that break time counts towards an incentive.",
+    policy:"https://www.prnewswire.com/in/news-releases/eternals-initiatives-to-support-delivery-partners-during-the-heatwave-302480238.html",
+    citation:"Eternal heat advisory",
+    account:"A Mumbai rider described cancellations and rejections affecting an incentive. Check your own offer for those conditions before using a time-only exception.",
+    question:"Could you confirm how breaks, rejected orders and cancellations affected my incentive and share the version of the offer used?"
+  }
+};
+function policyMarkup(){
+  return `<section class="policy">
+    <label>Delivery platform<select name="platform">
+      <option value="">Other or unspecified</option><option value="swiggy">Swiggy</option><option value="zomato">Zomato</option>
+    </select></label>
+    <div id="sources" aria-live="polite"></div>
+    <label id="scopeLabel" hidden>What does your accepted offer confirm?
+      <select name="scope">
+        <option value="">I need to check the exact terms</option>
+        <option value="fixed">One fixed bonus, order count and online minutes only</option>
+        <option value="other">Additional conditions or another pay type</option>
+      </select>
+    </label>
+    <p id="policyNotice" hidden>Recheck the values below against this exact offer. Only select a heat waiver if the accepted terms explicitly waive online minutes for an orange or red heatwave at shift start. Public statements cannot confirm this.</p>
+  </section>`;
+}
+function displayPolicy(form){
+  const platform=platforms[form.elements.platform.value];
+  const links=form.querySelector("#sources");
+  if(links.dataset.platform===form.elements.platform.value)return;
+  links.dataset.platform=form.elements.platform.value;
+  links.innerHTML=platform?`<p>${platform.terms}</p>
+  <a href="${platform.app}" target="_blank" rel="noreferrer">Partner app</a> · <a href="${platform.policy}" target="_blank" rel="noreferrer">${platform.citation}</a>
+  <p><strong>Rider account</strong> · ${platform.account} <a href="${interviews}" target="_blank" rel="noreferrer">Indian Express interviews</a></p>`:"";
+  form.querySelector("#scopeLabel").hidden=!platform;
+  form.querySelector("#policyNotice").hidden=!platform;
+}
+function checkPolicy(v){
+  const platform=platforms[v.platform];
+  if(!platform||v.statement==="pending"||v.scope==="fixed")return null;
+  return {reason:v.scope==="other"?"complex":"unconfirmed",question:platform.question};
+}
+
 const $ = (s) => document.querySelector(s),
   root = $("#workspace"),
   dialog = $("dialog");
@@ -1442,6 +1505,8 @@ function clear(to = false) {
   render();
 }
 const reasons = {
+  unconfirmed:["Get your accepted offer before comparing amounts. General platform descriptions cannot establish your shift terms.",null],
+  complex:["This offer needs manual review. The calculator cannot apply surge rates, guarantees, tiered pay, rejection limits or other extra conditions.",null],
   pending: ["Wait for the final statement.", null],
   input: [
     "Check all shift fields, including the final bonus and minutes within the slot.",
@@ -1594,7 +1659,7 @@ function render() {
     files.id = "files";
     form.after(files);
     form.insertAdjacentHTML("afterbegin",`<div class="paste"><button type="button" class="sub" id="paste">Paste shift details</button>
-      <div hidden><p>Paste two spreadsheet rows with these column names. Tab or comma separated. Use YYYY-MM-DD and 24-hour times. Replace the example with your own values.</p>
+      <div hidden><p>Paste two spreadsheet rows with these column names. Tab or comma separated. Use YYYY-MM-DD and 24-hour times. Replace the example with your own values. The optional platform column accepts swiggy or zomato.</p>
       <textarea aria-label="Shift rows" rows="5" maxlength="2500" placeholder="offer,version,zone,day,start,end,orders,minutes,statement,posted,min,threshold,amount,source,exception&#10;RC6,3,Palakkad,2026-05-15,12:00,16:00,6,195,final,0,6,210,120,RC6-v3,heat"></textarea>
       <p>Use pending or final for statement. Use heat only for a confirmed time waiver, none for no waiver. Omit unknown columns. Review all values before checking.</p>
       <button type="button" class="sub" id="populate">Fill listed fields</button><p role="status"></p></div></div>`);
@@ -1604,7 +1669,7 @@ function render() {
       const lines=area.value.trim().split(/\r?\n/);
       const sep=lines[0].includes("\t")?"\t":",";
       const keys=lines[0].split(sep).map(k=>k.trim()), vals=lines[1]?.split(sep).map(v=>v.trim());
-      const allowed=area.placeholder.split("\n")[0].split(",");
+      const allowed=[...area.placeholder.split("\n")[0].split(","),"platform"];
       if(lines.length!==2||keys.length!==vals?.length||new Set(keys).size!==keys.length||keys.some((k,i)=>{
         if(!allowed.includes(k))return true;
         const field=form.elements.namedItem(k).cloneNode(true);
@@ -1612,7 +1677,10 @@ function render() {
         return field.value!==vals[i]||!field.checkValidity()||vals[i].length>80;
       })){info.textContent="Check the column names, values and number of rows. No fields changed.";return}
       if(Object.values(values).some(Boolean)&&!confirm("Replace this shift? Omitted fields will be cleared."))return;
-      stop();values=Object.fromEntries(keys.map((k,i)=>[k,vals[i]]));render();
+      const previousPlatform=values.platform;
+      stop();values=Object.fromEntries(keys.map((k,i)=>[k,vals[i]]));
+      if(!values.platform)values.platform=previousPlatform;
+      render();
       $("#shift h2").insertAdjacentHTML("afterend","<p>Imported locally. Check the values against your records.</p>");
     };
     mountFiles(tr, html, (incoming) => {
@@ -1684,18 +1752,26 @@ function render() {
   $("#clear").onclick = () => clear();
   const updateEvidence = () => {
     if (demo || form.hidden) return;
+    displayPolicy(form);
     const [terms, weather] = form.querySelectorAll("details");
     const pending = values.statement === "pending";
-    terms.hidden = pending;
+    terms.hidden = pending || !!checkPolicy(values);
     form.elements.posted.closest("label").hidden = pending;
     const reason = local().r.reason;
     const required = !pending && values.exception === "heat" && reason === "bulletin";
     if (required && weather.hidden) weather.open = true;
-    weather.hidden = pending || values.exception !== "heat" ||
+    weather.hidden = terms.hidden || values.exception !== "heat" ||
       ["orders","normal"].includes(reason);
   };
   updateEvidence();
-  form.oninput = () => {
+  form.oninput = (event) => {
+    if (!demo && event.target.name==="platform") {
+      form.elements.scope.value="";
+      form.elements.exception.value="";
+    } else if (!demo && values.platform && ["offer","version","day","zone"].includes(event.target.name)) {
+      form.elements.scope.value="";
+      form.elements.exception.value="";
+    }
     stop();
     values = read();
     updateEvidence();
@@ -1784,7 +1860,7 @@ function privateForm() {
       "Private on this device · One day in IST. Leave unknowns blank.",
       null,
     ) +
-    '</p><div class="fields">' +
+    '</p>' + policyMarkup() + '<div class="fields">' +
     field("offer", "Offer reference", null, "text", 'maxlength="80" placeholder="RC6"') +
     field("version", "Version number", null) +
     field("zone", "District", null, "text", 'maxlength="80" placeholder="Palakkad"') +
@@ -1902,6 +1978,8 @@ function local() {
     level: v.level,
     hazard: "heatwave",
   };
+  const policy=checkPolicy(v);
+  if(policy)return {s,r:{state:"unknown",reason:policy.reason},links:[],draft:policy.question,policy};
   return { s, t, b, r: evaluate(s, t, b), links: [] };
 }
 function consent(url, title, bridge=false) {
@@ -2100,7 +2178,7 @@ function show() {
     (result.packet ? "Close" : "Edit") +
     "</button></div>" +
     "";
-  if (!demo && r.reason !== "input" && r.state !== "pending") {
+  if (!demo && !result.policy && r.reason !== "input" && r.state !== "pending") {
     const section = document.createElement("div");
     section.id = "handoff";
     out.append(section);

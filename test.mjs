@@ -137,3 +137,21 @@ assert.match(describe(wx,day10,12,10.77,76.65),/30.0 °C/);
 for(const bad of [{...wx,longitude:72},{...wx,utc_offset_seconds:0},{...wx,hourly_units:{temperature_2m:"°F"}},{...wx,hourly:{...wx.hourly,temperature_2m:[null]}}])assert.throws(()=>describe(bad,day10,12,10.77,76.65));
 assert.throws(()=>describe(wx,"2024-04-28",12,10.77,76.65));
 console.log("Weather time, location, units and coverage checks passed");
+
+import {nasaMaximum} from "./src/weather.js";
+import {checkPolicy} from "./src/policy.js";
+// Negative protocol tests only. Test input is never bundled as user evidence.
+for(const platform of ["swiggy","zomato"]){
+  assert.equal(checkPolicy({platform,scope:"fixed"}),null);
+  assert.equal(checkPolicy({platform,scope:"other"}).reason,"complex");
+  assert.equal(checkPolicy({platform,scope:""}).reason,"unconfirmed");
+  assert.equal(checkPolicy({platform,statement:"pending"}),null);
+}
+const nasaDay="20240429";
+const response11={geometry:{type:"Point",coordinates:[76.65,10.77]},header:{time_standard:"UTC",start:nasaDay,end:nasaDay,fill_value:-999},properties:{parameter:{T2M_MAX:{[nasaDay]:40.97}}},parameters:{T2M_MAX:{units:"C"}}};
+const readMax=x=>nasaMaximum(x,nasaDay,10.77,76.65);
+assert.match(readMax(response11),/40.97/);
+for(const invalid of [{header:{}},{geometry:{type:"Point",coordinates:[0,0]}},{parameters:{T2M_MAX:{units:"F"}}},{properties:{parameter:{T2M_MAX:{[nasaDay]:-999}}}}]){
+  assert.throws(()=>readMax({...response11,...invalid}));
+}
+console.log("Platform scope and NASA validation passed");

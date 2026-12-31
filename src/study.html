@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'">
+<title>RestClause · Rider pilot</title>
+<style>
+body{max-width:680px;margin:auto;padding:32px 20px;background:#fbf9f5;color:#212022;font:17px/1.55 system-ui}h1{letter-spacing:-.04em;line-height:1.14}a{color:#70380d}
+section{background:white;border:1px solid #dedbd3;padding:20px;border-radius:16px;margin:22px 0}label{display:block;margin:14px 0}button,select{padding:12px;border-radius:8px;font:inherit;max-width:100%;border:1px solid #aaa}button{background:#242426;color:white;cursor:pointer;margin:5px 0}button:disabled{opacity:.5}input{width:19px;height:19px}output{display:block;font-weight:bold}#forget{background:white;color:#242426}summary{cursor:pointer}
+</style></head>
+<body>
+<a href="./">RestClause</a>
+<h1>Rider review pilot</h1>
+<p>For a facilitator and a consenting adult rider. Keep this tab open. No names, earnings, locations or documents are collected. Results stay in memory until you export or leave.</p>
+<details><summary>Protocol for a paired comparison</summary>
+<p>Have an independent reviewer classify two comparable redacted shifts before the session. Use a different shift in each round. For one round use the original documents alone. For the other use RestClause in another tab. Alternate which method goes first across sessions.</p>
+<p>Start at the first look at the shift. Stop when the rider decides whether to request review, accept a match or ask for evidence. Have the rider explain the decision and identify any fields sent outside the device. Record only what you observe. Participation is voluntary and can stop at any time.</p></details>
+<section>
+<label><input id="consent" type="checkbox"> The rider agreed to participate and to record these anonymous observations.</label>
+<label>First method <select id="first"><option value="manual">Manual</option><option value="app">RestClause</option></select></label>
+<output id="phase"></output>
+<label>Independent review decision <select id="expected"></select></label>
+<button id="start">Start timer</button> <button id="stop" disabled>Stop timer</button>
+<output id="time" aria-live="polite"></output>
+<div id="observations" hidden>
+<label>Rider decision <select id="observed"></select></label>
+<label><input type="checkbox" id="explain"> Rider explained the result correctly</label>
+<label><input type="checkbox" id="disclosed"> Unapproved disclosure observed</label>
+<label><input type="checkbox" id="unsupported"> Unsupported amount stated</label>
+<button id="save">Record round</button></div>
+</section>
+<output id="status" role="status"></output>
+<button disabled id="download">Save anonymous pair as CSV</button>
+<button id="forget">Discard session</button>
+<script>
+const el=id=>document.getElementById(id);
+let rows=[],startTime,elapsed;
+const method=()=>rows.length===0?el("first").value:el("first").value==="manual"?"app":"manual";
+function refresh(){
+ el("phase").textContent=rows.length===2?"Pair complete":"Round "+(rows.length+1)+" · "+(method()==="app"?"RestClause":"Manual");
+ el("start").disabled=!el("consent").checked||!el("expected").value||rows.length===2||!!startTime;
+ el("download").disabled=rows.length!==2||!el("consent").checked;
+}
+for(const id of ["expected","observed"]){
+ for(const [v,t] of [["","Choose a decision"],["review","Request review"],["match","Amounts match"],["unknown","Need evidence"],["pending","Statement pending"]])
+ el(id).add(new Option(t,v));
+}
+function discard(){
+ rows=[];startTime=elapsed=0;
+ for(const input of document.querySelectorAll("input"))input.checked=false;
+ el("expected").value=el("observed").value="";
+ el("time").textContent=el("status").textContent="";
+ el("first").disabled=el("expected").disabled=false;
+ el("stop").disabled=el("observations").hidden=true;
+ refresh();
+}
+el("consent").onchange=()=>el("consent").checked?refresh():discard();
+el("first").onchange=el("expected").onchange=refresh;
+el("start").onclick=()=>{
+ startTime=performance.now();el("first").disabled=el("expected").disabled=true;
+ el("time").textContent="Timing in progress";el("stop").disabled=false;refresh();
+};
+el("stop").onclick=()=>{
+ elapsed=Math.round(performance.now()-startTime);
+ el("stop").disabled=true;el("observations").hidden=false;
+ el("time").textContent=(elapsed/1000).toFixed(2)+" seconds";
+};
+el("save").onclick=()=>{
+ if(!el("consent").checked||!el("observed").value){el("status").textContent="Select the rider decision.";return}
+ rows.push([rows.length+1,method(),elapsed,el("expected").value,el("observed").value,...["explain","disclosed","unsupported"].map(id=>Number(el(id).checked))]);
+ startTime=0;el("expected").value=el("observed").value="";
+ for(const id of ["explain","disclosed","unsupported"])el(id).checked=false;
+ el("expected").disabled=rows.length===2;
+ el("observations").hidden=true;el("time").textContent="";
+ el("status").textContent=rows.length===2?"Decisions matching independent review: "+rows.filter(r=>r[3]===r[4]).length+" of 2. One pair cannot establish impact.":"Round saved locally. Use the second shift.";
+ refresh();
+};
+el("download").onclick=()=>{
+ if(rows.length!==2||!el("consent").checked)return;
+ const a=document.createElement("a");
+ a.download="restclause-pair.csv";
+ a.href=URL.createObjectURL(new Blob(["round,method,elapsed_ms,expected,observed,explained,unapproved_disclosure,unsupported_amount\n"+rows.map(r=>r.join(",")).join("\n")+"\n"],{type:"text/csv"}));
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+};
+el("forget").onclick=discard;
+window.addEventListener("pagehide",discard);
+discard();
+</script></body></html>

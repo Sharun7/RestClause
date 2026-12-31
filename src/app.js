@@ -1,3 +1,4 @@
+import {policyMarkup,displayPolicy,checkPolicy} from "./policy.js";
 import { mountGuide } from "./guide.js";
 import { mountFiles, handoff } from "./files.js";
 import cfg from "./config.js";
@@ -71,6 +72,8 @@ function clear(to = false) {
   render();
 }
 const reasons = {
+  unconfirmed:["Get your accepted offer before comparing amounts. General platform descriptions cannot establish your shift terms.",null],
+  complex:["This offer needs manual review. The calculator cannot apply surge rates, guarantees, tiered pay, rejection limits or other extra conditions.",null],
   pending: ["Wait for the final statement.", null],
   input: [
     "Check all shift fields, including the final bonus and minutes within the slot.",
@@ -223,7 +226,7 @@ function render() {
     files.id = "files";
     form.after(files);
     form.insertAdjacentHTML("afterbegin",`<div class="paste"><button type="button" class="sub" id="paste">Paste shift details</button>
-      <div hidden><p>Paste two spreadsheet rows with these column names. Tab or comma separated. Use YYYY-MM-DD and 24-hour times. Replace the example with your own values.</p>
+      <div hidden><p>Paste two spreadsheet rows with these column names. Tab or comma separated. Use YYYY-MM-DD and 24-hour times. Replace the example with your own values. The optional platform column accepts swiggy or zomato.</p>
       <textarea aria-label="Shift rows" rows="5" maxlength="2500" placeholder="offer,version,zone,day,start,end,orders,minutes,statement,posted,min,threshold,amount,source,exception&#10;RC6,3,Palakkad,2026-05-15,12:00,16:00,6,195,final,0,6,210,120,RC6-v3,heat"></textarea>
       <p>Use pending or final for statement. Use heat only for a confirmed time waiver, none for no waiver. Omit unknown columns. Review all values before checking.</p>
       <button type="button" class="sub" id="populate">Fill listed fields</button><p role="status"></p></div></div>`);
@@ -233,7 +236,7 @@ function render() {
       const lines=area.value.trim().split(/\r?\n/);
       const sep=lines[0].includes("\t")?"\t":",";
       const keys=lines[0].split(sep).map(k=>k.trim()), vals=lines[1]?.split(sep).map(v=>v.trim());
-      const allowed=area.placeholder.split("\n")[0].split(",");
+      const allowed=[...area.placeholder.split("\n")[0].split(","),"platform"];
       if(lines.length!==2||keys.length!==vals?.length||new Set(keys).size!==keys.length||keys.some((k,i)=>{
         if(!allowed.includes(k))return true;
         const field=form.elements.namedItem(k).cloneNode(true);
@@ -241,7 +244,10 @@ function render() {
         return field.value!==vals[i]||!field.checkValidity()||vals[i].length>80;
       })){info.textContent="Check the column names, values and number of rows. No fields changed.";return}
       if(Object.values(values).some(Boolean)&&!confirm("Replace this shift? Omitted fields will be cleared."))return;
-      stop();values=Object.fromEntries(keys.map((k,i)=>[k,vals[i]]));render();
+      const previousPlatform=values.platform;
+      stop();values=Object.fromEntries(keys.map((k,i)=>[k,vals[i]]));
+      if(!values.platform)values.platform=previousPlatform;
+      render();
       $("#shift h2").insertAdjacentHTML("afterend","<p>Imported locally. Check the values against your records.</p>");
     };
     mountFiles(tr, html, (incoming) => {
@@ -313,18 +319,26 @@ function render() {
   $("#clear").onclick = () => clear();
   const updateEvidence = () => {
     if (demo || form.hidden) return;
+    displayPolicy(form);
     const [terms, weather] = form.querySelectorAll("details");
     const pending = values.statement === "pending";
-    terms.hidden = pending;
+    terms.hidden = pending || !!checkPolicy(values);
     form.elements.posted.closest("label").hidden = pending;
     const reason = local().r.reason;
     const required = !pending && values.exception === "heat" && reason === "bulletin";
     if (required && weather.hidden) weather.open = true;
-    weather.hidden = pending || values.exception !== "heat" ||
+    weather.hidden = terms.hidden || values.exception !== "heat" ||
       ["orders","normal"].includes(reason);
   };
   updateEvidence();
-  form.oninput = () => {
+  form.oninput = (event) => {
+    if (!demo && event.target.name==="platform") {
+      form.elements.scope.value="";
+      form.elements.exception.value="";
+    } else if (!demo && values.platform && ["offer","version","day","zone"].includes(event.target.name)) {
+      form.elements.scope.value="";
+      form.elements.exception.value="";
+    }
     stop();
     values = read();
     updateEvidence();
@@ -413,7 +427,7 @@ function privateForm() {
       "Private on this device · One day in IST. Leave unknowns blank.",
       null,
     ) +
-    '</p><div class="fields">' +
+    '</p>' + policyMarkup() + '<div class="fields">' +
     field("offer", "Offer reference", null, "text", 'maxlength="80" placeholder="RC6"') +
     field("version", "Version number", null) +
     field("zone", "District", null, "text", 'maxlength="80" placeholder="Palakkad"') +
@@ -531,6 +545,8 @@ function local() {
     level: v.level,
     hazard: "heatwave",
   };
+  const policy=checkPolicy(v);
+  if(policy)return {s,r:{state:"unknown",reason:policy.reason},links:[],draft:policy.question,policy};
   return { s, t, b, r: evaluate(s, t, b), links: [] };
 }
 function consent(url, title, bridge=false) {
@@ -756,7 +772,7 @@ function show() {
         "Open sample review →" +
         "</a>"
       : "");
-  if (!demo && r.reason !== "input" && r.state !== "pending") {
+  if (!demo && !result.policy && r.reason !== "input" && r.state !== "pending") {
     const section = document.createElement("div");
     section.id = "handoff";
     out.append(section);

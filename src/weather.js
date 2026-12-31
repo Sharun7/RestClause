@@ -24,12 +24,36 @@ export function weather(box){
   <label>Hour in IST<select id="hour">${Array.from({length:24},(_,i)=>'<option value="'+i+'" '+(i===12?'selected':'')+'>'+String(i).padStart(2,"0")+':00</option>').join("")}</select></label></div>
   <p>Allow <a target="_blank" rel="noreferrer" href="https://open-meteo.com/en/docs/historical-weather-api">Open-Meteo</a> to see the selected date, reference coordinates and your IP address. The archive can lag by several days. Pay and shift details stay here.</p>
   <button type="button" id="weather-read">Allow once and check weather</button>
-  <p role="status"></p><small>ERA5 · Copernicus via Open-Meteo · CC BY 4.0</small></details>`;
+  <p role="status"></p><small>ERA5 · Copernicus via Open-Meteo · CC BY 4.0</small>
+  <section class="nasa"><strong>Independent archive · NASA POWER</strong>
+  <p>Check the maximum temperature for the same reference point over a UTC day, starting at 05:30 IST. The local-day ERA5 estimate above covers a different interval and grid. Neither record is an official warning.</p>
+  <p>Allow NASA to see the selected day, reference coordinates and your IP address. Available from 1981. <a href="https://power.larc.nasa.gov/" target="_blank" rel="noreferrer">NASA POWER</a></p>
+  <button class="sub" type="button" id="nasa-read">Allow once and check NASA</button>
+  <p aria-live="polite" id="nasa-result"></p></section></details>`;
   const [place,date,hour]=box.querySelectorAll("select,input");
   const status=box.querySelector('[role=status]'), button=box.querySelector("button");
   date.max=new Date().toISOString().slice(0,10);
+  const nasa=box.querySelector("#nasa-read"), answer=box.querySelector("#nasa-result");
+  let pending;
+  nasa.onclick=async()=>{
+    if(!date.value||!date.reportValidity())return;
+    const [lat,lon]=districts[place.value],day=date.value,key=day.replaceAll("-","");
+    if(day<"1981-01-01"){answer.textContent="Select a date from 1981 onwards.";return}
+    const q=new URLSearchParams({parameters:"T2M_MAX",community:"RE",longitude:lon,latitude:lat,start:key,end:key,format:"JSON","time-standard":"UTC"});
+    const ctrl=pending=new AbortController();
+    nasa.disabled=true;
+    answer.textContent="Reading NASA POWER…";
+    try{
+      const res=await fetch("https://power.larc.nasa.gov/api/temporal/daily/point?"+q,{signal:AbortSignal.any([ctrl.signal,AbortSignal.timeout(25000)]),credentials:"omit",referrerPolicy:"no-referrer",redirect:"error"});
+      if(!res.ok)throw Error();
+      const data=await res.json();
+      if(!ctrl.signal.aborted)answer.textContent=place.value+" · "+day+" · "+nasaMaximum(data,key,lat,lon);
+    }catch{
+      if(!ctrl.signal.aborted)answer.textContent="NASA record unavailable or incomplete. No warning inferred.";
+    }finally{if(!ctrl.signal.aborted)nasa.disabled=false}
+  };
   let current;
-  box.oninput=()=>{current?.abort(); status.textContent="";button.disabled=false};
+  box.oninput=()=>{pending?.abort();answer.textContent="";nasa.disabled=false;current?.abort(); status.textContent="";button.disabled=false};
   button.onclick=async()=>{
     if(!date.value||!date.reportValidity())return;
     const [lat,lon]=districts[place.value],day=date.value;
@@ -46,4 +70,15 @@ export function weather(box){
       if(!ctrl.signal.aborted)status.textContent="No verified hourly series available. Try an earlier day or retry later. No warning inferred.";
     }finally{if(!ctrl.signal.aborted)button.disabled=false}
   };
+}
+
+export function nasaMaximum(data,key,lat,lon){
+  const h=data.header,point=data.geometry?.coordinates;
+  const v=data.properties?.parameter?.T2M_MAX?.[key];
+  if(h?.time_standard!=="UTC"||h.start!==key||h.end!==key||
+    data.parameters?.T2M_MAX?.units!=="C"||data.geometry?.type!=="Point"||
+    !Array.isArray(point)||![point[0],point[1],v].every(Number.isFinite)||
+    Math.abs(point[0]-lon)>.001||Math.abs(point[1]-lat)>.001||
+    v===h.fill_value||v< -30||v>65)throw Error("Invalid NASA record");
+  return "NASA POWER · "+v.toFixed(2)+" °C maximum · UTC day · Model estimate only";
 }

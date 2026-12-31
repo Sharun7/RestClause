@@ -31,9 +31,27 @@ RestClause reconstructs one decision from the accepted offer, the warning and th
 | --- | --- |
 | ![Activity after two consented partner reads](docs/agents.png) | ![Hourly estimate at Palakkad on the date of a reported warning](docs/weather.png) |
 
+## Check your own platform offer
+
+Choose **My shift → Delivery platform**. Swiggy and Zomato each have an evidence card with first-party links, a rider account and an editable question. Select a platform before entering the shift. Confirm the exact offer after entering its reference, version, date and district. The app resets confirmation when any of these change.
+
+| Swiggy | Zomato |
+| --- | --- |
+| ![Swiggy incentive evidence and eligibility prompt](docs/swiggy.png) | ![Zomato incentive evidence and eligibility prompt](docs/zomato.png) |
+
+| Evidence | Supported conclusion | Still needed for this rider |
+| --- | --- | --- |
+| [Swiggy partner listing](https://play.google.com/store/apps/details?gl=IN&hl=en_IN&id=in.swiggy.deliveryapp) and [sustainability report, page 21](https://www.swiggy.com/corporate/wp-content/uploads/2026/12/Swiggy_Sustainability_Report.pdf#page=21) | Daily incentives, peak and surge payments are distinct. Swiggy describes heat-related surge, hourly guarantees and paid rest measures. | Which measure applied in this location? How did the statement credit the break? |
+| [Zomato partner listing](https://play.google.com/store/apps/details?hl=en-IN&id=com.zomato.delivery) and [Eternal’s 12 June 2025 announcement](https://www.prnewswire.com/in/news-releases/eternals-initiatives-to-support-delivery-partners-during-the-heatwave-302480238.html) | The app describes bonuses and peak payouts. The heat announcement encourages a voluntary ten-minute hourly break. | Did the app count the break as eligible time? Did rejections or cancellations affect this offer? |
+| [Indian Express interviews with Pune and Mumbai riders](https://indianexpress.com/article/cities/mumbai/algorithms-cant-understand-our-pain-how-maharashtras-gig-workers-survive-the-heat-wave-10686477/lite/) | Riders described time thresholds and cancellation conditions. | These accounts cannot set another rider’s thresholds or establish RestClause’s effectiveness. |
+
+**Decision boundary.** Unconfirmed terms or additional conditions produce a support question without a rupee estimate. The supported private calculation requires the rider to confirm a fixed bonus with order and online-minute conditions. Enter a heat exception only when the version you accepted explicitly states that rule. No company source reviewed establishes RC6 as a Swiggy or Zomato offer. There is no employer connection or automatic verification of private documents. Imported normalized case files and the standalone Android client retain their existing, generic review flow.
+
 ## What is real?
 
 **Public weather history.** Open **Check real weather history** under the form. The default date is 29 April 2024, when [an orange heat alert was reported for Palakkad](https://www.onmanorama.com/news/kerala/2024/04/29/heatwave-in-kerala-orange-alert-in-palakkad.html). Choose a district, date and hour. An explicit permission button requests a day of ERA5 data from [Open-Meteo](https://open-meteo.com/en/docs/historical-weather-api). Data attribution is Copernicus ERA5 via Open-Meteo, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The daily high is computed from the returned hourly series. A district reference point is approximate. A temperature estimate cannot establish the exact warning level, time of issue or an employer's waiver.
+
+**Independent cross-check.** A second permission button queries [NASA POWER](https://power.larc.nasa.gov/) directly for the daily maximum at the reference point. NASA uses a UTC day in this lookup. Open-Meteo uses a local IST day. On 29 April 2024 at the Palakkad reference point, the retrieved values were **40.97°C** for the [NASA UTC maximum](https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M_MAX&community=RE&longitude=76.65&latitude=10.77&start=20240429&end=20240429&format=JSON&time-standard=UTC) and **40.9°C** for the maximum of 24 hourly local estimates. The intervals and grids differ. Neither feed establishes a historical alert or an incentive condition. For current official warnings consult the [IMD district map](https://mausam.imd.gov.in/responsive/districtWiseWarning.php). The app does not ingest IMD warnings.
 
 **Private records.** Under **My shift**, use manual entry, paste spreadsheet rows or load a case file. Use only the terms you actually accepted. The supported rule is a single fixed bonus with an order threshold and a time threshold. Other incentive structures need separate review. A prefilled amount is never sent to a partner.
 
@@ -153,6 +171,7 @@ Run `node verify.mjs` for the deterministic cases, exhaustive combinations, file
 python browser_test.py
 python audit_test.py
 python agent_test.py
+python policy_test.py
 ```
 
 The agent suite exercises both partner formats, refusal at either step, a mixed warning, a skipped request and a revised statement. Passing a public URL to the agent suite also exercises the historical weather service. Set `TEST_WRITER=1` to request the optional in-browser model download and verify a generated draft. Historical archive values can be revised by the provider.
@@ -167,7 +186,9 @@ The [test APK](release/RestClause.apk) is an offline Java client for Android 8 a
 
 ## How to validate impact
 
-The next milestone is a consented comparison with real riders and support advisers. Obtain a dated, redacted offer, its actual exception text and an authoritative bulletin covering shift start. Have two independent reviewers mark the cases before testing. Alternate manual and assisted review. Track time to the first correct question, unsupported amounts, unnecessary disclosures and whether each participant can explain the result. The [pilot worksheet](docs/pilot.csv) is blank until a study is run.
+[Open the rider pilot](https://sharun7.github.io/RestClause/study.html) in a separate tab. The facilitator can time two rounds, record decisions against independent review and export one anonymous CSV pair. No names, addresses, raw amounts or free text are collected. Unchecking consent discards in-memory observations. A file already saved on the device must be removed separately. The tool sends no observations to a server. Automated tests discard their temporary export.
+
+**No rider study has been completed.** The next milestone is a consented comparison with real riders and support advisers. Obtain a dated, redacted offer, its actual exception text and an authoritative bulletin covering shift start. Have two independent reviewers mark the cases before testing. Alternate manual and assisted review. Track time to the first correct question, unsupported amounts, unnecessary disclosures and whether each participant can explain the result. The [pilot worksheet](docs/pilot.csv) is blank until a study is run.
 
 ## Credits
 
