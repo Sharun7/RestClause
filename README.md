@@ -27,6 +27,10 @@ RestClause reconstructs one decision from the accepted offer, the warning and th
 
 ![Comparison of recorded and calculated amounts](docs/comparison10.png)
 
+| Partner activity | Historical weather |
+| --- | --- |
+| ![Activity after two consented partner reads](docs/agents.png) | ![Hourly estimate at Palakkad on the date of a reported warning](docs/weather.png) |
+
 ## What is real?
 
 **Public weather history.** Open **Check real weather history** under the form. The default date is 29 April 2024, when [an orange heat alert was reported for Palakkad](https://www.onmanorama.com/news/kerala/2024/04/29/heatwave-in-kerala-orange-alert-in-palakkad.html). Choose a district, date and hour. An explicit permission button requests a day of ERA5 data from [Open-Meteo](https://open-meteo.com/en/docs/historical-weather-api). Data attribution is Copernicus ERA5 via Open-Meteo, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The daily high is computed from the returned hourly series. A district reference point is approximate. A temperature estimate cannot establish the exact warning level, time of issue or an employer's waiver.
@@ -108,7 +112,7 @@ The vendor folder contains the runtime and build inputs from agentic-web commit 
 
 For file-based testing use src/example.case.json, then src/example.revised.json. Both are fictional. The records file accepts up to 50 offers and 50 bulletins, all explicitly marked current or superseded. A numeric result requires one current version of each necessary record. A file cannot exceed 128 KiB. Check the shapes in src/*.schema.json and the example. A new private copy includes the normalized facts used in the decision and the question. Replies and comparisons stay separate.
 
-## Try it
+## Reference guide
 
 1. **My shift** starts blank. Use one local IST day, one accepted revision and the final bonus line for that offer. Manual results are conditional estimates. Use only a fixed amount with a delivery minimum, online time threshold and either no waiver or the specified heatwave exception. For other clauses leave the rule unknown. Do not treat a general warning as evidence of heat. Do not use this to decide whether to take a break.
 2. **Try a demo** has public test data only. RC01 shows a +₹120 review difference. RC02 skips the archive. RC07 withholds the amount. RC04 shows a match. You can decline either read and choose a second archive. The consent sheet shows the recipient and each field. Expand Technical details to see the exact request. The user can inspect and edit a review question before printing it.
